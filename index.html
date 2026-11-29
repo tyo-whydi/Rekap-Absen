@@ -296,6 +296,34 @@ tailwind.config = { theme: { extend: {
 <div id="pageAbsensi" class="flex-grow flex flex-col mobile-pad">
   <main class="flex-grow max-w-[1400px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3 md:space-y-4">
 
+    <section id="smartDashboard" class="rounded-2xl border border-blue-100 bg-gradient-to-br from-white via-white to-blue-50/70 p-4 md:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-900 text-white flex items-center justify-center shadow-sm"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <div><h2 class="text-sm md:text-base font-extrabold text-ink-900">Smart Operations Center</h2><p class="text-[11px] text-ink-500">Ringkasan kondisi jadwal dan pemeriksaan data otomatis</p></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="smartUpdated" class="text-[10px] text-ink-400">Memuat ringkasan...</span>
+          <button onclick="smartRefresh()" class="h-8 px-3 rounded-lg bg-white border border-ink-200 text-ink-700 text-[11px] font-semibold hover:bg-ink-50"><i class="fa-solid fa-rotate mr-1"></i> Perbarui</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" id="smartMetrics">
+        <div class="rounded-xl bg-white border border-ink-100 p-3"><div class="text-[10px] text-ink-400 font-bold uppercase">Karyawan terjadwal</div><div class="text-2xl font-extrabold text-ink-900" id="smartTotal">0</div></div>
+        <div class="rounded-xl bg-white border border-emerald-100 p-3"><div class="text-[10px] text-emerald-600 font-bold uppercase">Jadwal Masuk</div><div class="text-2xl font-extrabold text-emerald-700" id="smartPresent">0</div></div>
+        <div class="rounded-xl bg-white border border-rose-100 p-3"><div class="text-[10px] text-rose-600 font-bold uppercase">Shift Malam</div><div class="text-2xl font-extrabold text-rose-700" id="smartAbsent">0</div></div>
+        <div class="rounded-xl bg-white border border-amber-100 p-3"><div class="text-[10px] text-amber-600 font-bold uppercase">Tanpa NIK</div><div class="text-2xl font-extrabold text-amber-700" id="smartPending">0</div></div>
+      </div>
+      <div class="grid md:grid-cols-[1.3fr_.7fr] gap-3 mt-3">
+        <div class="rounded-xl bg-white/90 border border-ink-100 p-3"><div class="flex items-center justify-between mb-2"><h3 class="text-xs font-extrabold text-ink-800"><i class="fa-solid fa-shield-halved text-blue-700 mr-1.5"></i>Pemeriksaan otomatis</h3><span id="smartHealth" class="text-[10px] font-bold rounded-full px-2 py-1 bg-emerald-50 text-emerald-700">Aman</span></div><div id="smartAlerts" class="space-y-1.5 text-[11px] text-ink-600"><div>Memeriksa jadwal...</div></div></div>
+        <div class="rounded-xl bg-white/90 border border-ink-100 p-3"><h3 class="text-xs font-extrabold text-ink-800 mb-2"><i class="fa-solid fa-bolt text-amber-500 mr-1.5"></i>Akses cepat</h3><div class="grid grid-cols-2 gap-2">
+          <button onclick="absOpenMaster()" class="rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 p-2.5 text-left text-[11px] font-bold"><i class="fa-solid fa-users block text-base mb-1"></i>Kelola karyawan</button>
+          <button onclick="absExportCSV()" class="rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 p-2.5 text-left text-[11px] font-bold"><i class="fa-solid fa-file-csv block text-base mb-1"></i>Ekspor jadwal</button>
+          <button onclick="backupData()" class="rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-800 p-2.5 text-left text-[11px] font-bold"><i class="fa-solid fa-cloud-arrow-down block text-base mb-1"></i>Backup data</button>
+          <button onclick="smartShowSummary()" class="rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 p-2.5 text-left text-[11px] font-bold"><i class="fa-solid fa-chart-pie block text-base mb-1"></i>Analisis hari ini</button>
+        </div></div>
+      </div>
+    </section>
+
     <section class="bg-white rounded-2xl border border-ink-100 p-3 md:p-4 shadow-sm">
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="absShiftDay(-1)" class="w-10 h-10 md:w-9 md:h-9 rounded-lg bg-ink-100 hover:bg-ink-200 text-ink-600 transition flex items-center justify-center shrink-0"><i class="fa-solid fa-chevron-left text-[12px]"></i></button>
@@ -1110,7 +1138,7 @@ function switchTab(tab){
   $('headerTitle').textContent = tab === 'absensi' ? 'Dashboard Absensi & Rekap' : 'Rekap Pribadi';
   $('headerSub').textContent = tab === 'absensi' ? 'PT Flexofast Solusi Indonesia · Sistem Terpadu' : 'Kalender kehadiran pribadi';
   renderHeaderActions();
-  if (tab === 'absensi'){ absRenderTable(); absRenderQuickPanel(); }
+  if (tab === 'absensi'){ absRenderTable(); absRenderQuickPanel(); smartRefresh(); }
   if (tab === 'rekap'){ rkRenderCalendar(); }
   lenis ? lenis.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0);
   if (tab === 'absensi'){ M.in('#pageAbsensi main > section'); M.rows(); }
@@ -1315,9 +1343,9 @@ function persist(){ clearTimeout(saveT); saveT = setTimeout(() => { try { localS
 /* ========== ABSENSI ========== */
 function absCurrentDate(){ return $('absDateInput').value || '2026-10-01'; }
 function absGetDay(iso){ if (!state.schedule[iso]) state.schedule[iso] = []; return state.schedule[iso]; }
-function absShiftDay(d){ $('absDateInput').value = shiftDate(absCurrentDate(), d); absRenderTable(); absRenderQuickPanel(); M.rows(); }
-function absToday(){ $('absDateInput').value = todayISO(); absRenderTable(); absRenderQuickPanel(); M.rows(); }
-function absGoOct1(){ $('absDateInput').value = '2026-10-01'; absRenderTable(); absRenderQuickPanel(); M.rows(); }
+function absShiftDay(d){ $('absDateInput').value = shiftDate(absCurrentDate(), d); absRenderTable(); absRenderQuickPanel(); smartRefresh(); M.rows(); }
+function absToday(){ $('absDateInput').value = todayISO(); absRenderTable(); absRenderQuickPanel(); smartRefresh(); M.rows(); }
+function absGoOct1(){ $('absDateInput').value = '2026-10-01'; absRenderTable(); absRenderQuickPanel(); smartRefresh(); M.rows(); }
 
 function toggleQuickAdd(){
   const body = $('quickBody');
@@ -1436,7 +1464,7 @@ function absRenderWeek(iso){
     return `<button onclick="absGoDate('${di}')" class="wk ${di === iso ? 'sel' : ''} ${di === today ? 'today' : ''}"><span class="wk-n">${n}</span><span class="wk-d">${dd}</span><span class="wk-c ${cnt ? 'has' : ''}">${cnt || '·'}</span></button>`;
   }).join('');
 }
-function absGoDate(iso){ $('absDateInput').value = iso; absRenderTable(); absRenderQuickPanel(); M.rows(); }
+function absGoDate(iso){ $('absDateInput').value = iso; absRenderTable(); absRenderQuickPanel(); smartRefresh(); M.rows(); }
 
 /* ----- filter & view ----- */
 function absRenderChips(data){
@@ -1581,7 +1609,7 @@ function absBindSelection(){
   $('absTbody').addEventListener('input', absRefreshSummary);
   $('absCardList').addEventListener('input', absRefreshSummary);
   $('absRowSearch').addEventListener('input', e => { absRowQuery = e.target.value.trim().toLowerCase(); absRenderTable(); });
-  $('absDateInput').addEventListener('change', () => { absRenderTable(); absRenderQuickPanel(); M.rows(); });
+  $('absDateInput').addEventListener('change', () => { absRenderTable(); absRenderQuickPanel(); smartRefresh(); M.rows(); });
 }
 
 /* ----- render ----- */
@@ -2170,7 +2198,7 @@ function downloadBlob(content, filename, mime){
 /* ========== FOTO LAPORAN (Rekap Pribadi & Absensi) ========== */
 function rptBand(titleSmall, title, subtitle, extraSub, rightHTML){
   const logo = document.querySelector('.brand-logo')?.src || '';
-  return `<div style="position:relative;overflow:hidden;background:linear-gradient(135deg,#0e1f4a 0%,#12275a 45%,#1c3d7d 100%);border-top:6px solid #fa6401;padding:28px 36px 84px;display:flex;justify-content:space-between;align-items:center;">
+  return `<div style="position:relative;overflow:hidden;background:linear-gradient(135deg,#0e1f4a 0%,#12275a 45%,#1c3d7d 100%);border-top:6px solid #fa6401;padding:24px 36px 76px;display:flex;justify-content:space-between;align-items:center;">
       <div style="position:absolute;right:-70px;top:-110px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.06);"></div>
       <div style="position:absolute;right:120px;top:40px;width:160px;height:160px;border-radius:50%;background:rgba(250,100,1,.10);"></div>
       <div style="position:absolute;left:-60px;bottom:-120px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.05);"></div>
@@ -2298,8 +2326,8 @@ function buildReportHTML(){
     <div style="font-family:Inter,system-ui,sans-serif;background:#fff;width:1100px;">
       ${rptBand(esc(p.company || 'PT Flexofast Solusi Indonesia'), 'Laporan Kehadiran', `${MONTH_NAMES[month]} ${year} · ${periodLabel}`, '',
         `<div style="font-size:17px;font-weight:700;color:#fff;">${esc(p.name)}</div><div style="font-size:11.5px;color:#b9c6e8;margin-top:4px;">NIP ${esc(p.nip)}</div><div style="font-size:11.5px;color:#b9c6e8;margin-top:1px;">${esc(p.position)}</div>`)}
-      <div style="padding:0 36px 34px;">
-        <div style="display:grid;grid-template-columns:270px 1fr 1fr 1fr 1fr;gap:12px;margin-top:-56px;margin-bottom:22px;position:relative;z-index:1;">
+      <div style="padding:0 36px 26px;">
+        <div style="display:grid;grid-template-columns:270px 1fr 1fr 1fr 1fr;gap:10px;margin-top:-50px;margin-bottom:16px;position:relative;z-index:1;">
           ${rptRingCard(pct, 'Kehadiran', `${hadir} / ${hariKerja}`, 'hari kerja')}
           ${rptCard('Hadir', hadir, 'hari', '#047857', '#10b981', '#10b981')}
           ${rptCard('Off', cnt.Off, 'hari', '#475569', '#94a3b8', '#cbd5e1')}
@@ -2358,12 +2386,15 @@ function buildScheduleHTML(iso, data, opts){
         + (role ? `<span style="font-size:9px;font-weight:800;color:#0f766e;margin-left:6px;">${role}</span>` : '');
       const brk = String(d.break || '').trim();
       const showBrk = !isO && brk && brk !== '-';
-      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 14px;border-top:1px solid #f1f5f9;${isO ? 'background:#fff7f8;' : (i % 2 ? 'background:#fbfcfe;' : '')}">
+      const displayName = getDisplayName(d);
+      const initials = String(displayName || '?').trim().split(/\s+/).slice(0,2).map(x => x.charAt(0)).join('').toUpperCase() || '?';
+      return `<div style="display:flex;align-items:center;gap:9px;padding:7px 12px;border-top:1px solid #f1f5f9;${isO ? 'background:#fff7f8;' : (i % 2 ? 'background:#fbfcfe;' : '')}">
+        <div style="width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${isO ? '#ffe4e6' : '#e8eefb'};color:${isO ? '#be123c' : '#1c3d7d'};font-size:10px;font-weight:800;border:1px solid ${isO ? '#fecdd3' : '#dbe5f5'};">${esc(initials)}</div>
         <div style="min-width:0;flex:1;">
-          <div style="font-size:11.5px;font-weight:700;color:#0f172a;line-height:1.3;">${esc(getDisplayName(d))}${tag}</div>
-          <div style="font-size:9.5px;color:#64748b;margin-top:1px;line-height:1.3;">${esc(d.task || d.group || '-')}</div>
+          <div style="font-size:11.5px;font-weight:750;color:#0f172a;line-height:1.3;">${esc(displayName)}${tag}</div>
+          <div style="font-size:9.5px;color:#64748b;margin-top:2px;line-height:1.3;">${esc(d.task || d.group || '-')}</div>
         </div>
-        ${showBrk ? `<div style="text-align:right;flex-shrink:0;"><div style="font-size:8.5px;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;">Istirahat</div><div style="font-size:10.5px;font-weight:600;color:#334155;">${esc(brk.replace('-', ' – '))}</div></div>` : ''}
+        ${showBrk ? `<div style="text-align:right;flex-shrink:0;padding-left:8px;border-left:1px solid #e8ecf3;"><div style="font-size:8px;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;">Istirahat</div><div style="font-size:10px;font-weight:700;color:#334155;">${esc(brk.replace('-', ' – '))}</div></div>` : ''}
       </div>`;
     }).join('');
     return `<div style="background:#fff;border:1px solid #e6eaf2;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(18,39,90,.06);margin-bottom:14px;">
@@ -2401,16 +2432,16 @@ function buildScheduleHTML(iso, data, opts){
       ${rptBand('PT Flexofast Solusi Indonesia', 'Schedule Karyawan', esc(formatDateID(iso)), opts.filterLabel ? esc(opts.filterLabel) : '',
         `<div style="font-size:17px;font-weight:700;color:#fff;">${total} karyawan</div><div style="font-size:11.5px;color:#b9c6e8;margin-top:4px;">${masuk} masuk · ${off} off</div><div style="font-size:11.5px;color:#b9c6e8;margin-top:1px;">${groups.length} kelompok shift</div>`)}
       <div style="padding:0 36px 34px;">
-        <div style="display:grid;grid-template-columns:270px 1fr 1fr 1fr 1fr;gap:12px;margin-top:-56px;margin-bottom:22px;">
+        <div style="display:grid;grid-template-columns:270px 1fr 1fr 1fr 1fr;gap:12px;margin-top:18px;margin-bottom:22px;">
           ${rptRingCard(pct, 'Masuk', `${masuk} / ${total}`, 'karyawan')}
           ${rptCard('Total', total, 'orang', '#12275a', '#64748b', '#1c3d7d')}
           ${rptCard('Off', off, 'orang', '#b91c1c', '#f87171', '#e11d48')}
           ${rptCard('Shift Malam', malam, 'orang', '#4338ca', '#818cf8', '#4f46e5')}
           ${rptCard('PKL / Non', pkl, 'orang', '#92400e', '#d97706', '#fa6401')}
         </div>
-        <div style="display:flex;gap:14px;margin-bottom:26px;">
-          <div style="flex:1.7;min-width:0;">${rptPanel('Orang bertugas per jam', covRight, covHTML)}</div>
-          <div style="flex:1;min-width:0;">${rptPanel('Per task', 'tanpa OFF', taskHTML)}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:11px 14px;border:1px solid #e6eaf2;border-radius:12px;background:#f8fafc;">
+          <div><div style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#64748b;">Ringkasan jadwal</div><div style="font-size:12px;font-weight:750;color:#12275a;margin-top:3px;">${groups.length} kelompok shift · ${total} karyawan terdata</div></div>
+          <div style="text-align:right;font-size:10px;color:#64748b;">${pkl} PKL / Non PKL<br><span style="font-weight:700;color:#12275a;">${malam} shift malam</span></div>
         </div>
         <div style="font-size:15px;font-weight:800;color:#12275a;margin-bottom:12px;">Jadwal per Shift</div>
         <div style="display:flex;gap:16px;align-items:flex-start;">
@@ -3057,6 +3088,47 @@ async function downloadReport(){
   }
 }
 
+/* ========== SMART OPERATIONS CENTER ========== */
+function smartRefresh(){
+  const iso = absCurrentDate();
+  const rows = (state.schedule[iso] || []);
+  const total = rows.length;
+  let plannedIn = 0, off = 0, night = 0, noNik = 0, duplicate = 0;
+  const seen = new Set();
+  rows.forEach(r => {
+    const shift = String(r.shift || '').trim();
+    if (isOff(shift)) off++;
+    else if (shift) {
+      plannedIn++;
+      const m = shift.match(/^(\d{1,2}):/);
+      if (m && Number(m[1]) >= 16) night++;
+    }
+    const nik = String(r.nik || '').trim();
+    if (!nik || nik === '-') noNik++;
+    if (nik && nik !== '-') { if (seen.has(nik)) duplicate++; else seen.add(nik); }
+  });
+  const put = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+  put('smartTotal', total); put('smartPresent', plannedIn); put('smartAbsent', night); put('smartPending', noNik);
+  const alerts = [];
+  if (!total) alerts.push(['warning','Belum ada karyawan pada jadwal tanggal ini.','Pilih tanggal yang sudah memiliki jadwal atau tambahkan karyawan.']);
+  if (plannedIn) alerts.push(['success',`${plannedIn} karyawan terjadwal masuk.`,`${off} karyawan OFF · ${night} karyawan shift malam.`]);
+  if (duplicate) alerts.push(['danger',`${duplicate} NIK terdeteksi ganda.`,`Periksa daftar jadwal dan data Master Karyawan.`]);
+  if (noNik) alerts.push(['warning',`${noNik} data tidak memiliki NIK.`,`Lengkapi identitas pada Master Karyawan.`]);
+  const health=document.getElementById('smartHealth');
+  if (!alerts.length) alerts.push(['success','Tidak ditemukan masalah pada pemeriksaan jadwal.','Pastikan data tetap sesuai kondisi aktual.']);
+  const box = document.getElementById('smartAlerts');
+  if(box) box.innerHTML = alerts.map(a=>`<div class="flex gap-2 items-start"><i class="fa-solid ${a[0]==='danger'?'fa-circle-xmark text-rose-500':a[0]==='warning'?'fa-triangle-exclamation text-amber-500':'fa-circle-check text-emerald-500'} mt-0.5"></i><div><b class="text-ink-800">${a[1]}</b><div class="text-ink-500">${a[2]}</div></div></div>`).join('');
+  if(health){ const bad=alerts.some(a=>a[0]==='danger'), warn=alerts.some(a=>a[0]==='warning'); health.textContent=bad?'Perlu dicek':warn?'Perlu dilengkapi':'Aman'; health.className='text-[10px] font-bold rounded-full px-2 py-1 '+(bad?'bg-rose-50 text-rose-700':warn?'bg-amber-50 text-amber-700':'bg-emerald-50 text-emerald-700'); }
+  put('smartUpdated',`Update ${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`);
+}
+function smartShowSummary(){
+  const iso=absCurrentDate(), rows=state.schedule[iso]||[];
+  let masuk=0, off=0, malam=0, tanpaShift=0;
+  rows.forEach(r=>{const sh=String(r.shift||'').trim(); if(isOff(sh)) off++; else if(sh){masuk++; const m=sh.match(/^(\d{1,2}):/); if(m&&Number(m[1])>=16) malam++;} else tanpaShift++;});
+  const pct=rows.length?Math.round(masuk/rows.length*100):0;
+  toast('info',`Jadwal ${iso}: ${rows.length} orang · Terjadwal masuk ${masuk} (${pct}%) · OFF ${off} · Shift malam ${malam} · Tanpa shift ${tanpaShift}`);
+}
+
 /* ========== INIT ========== */
 function init(){
   try { const dm = localStorage.getItem('display_mode'); if (dm === 'long' || dm === 'short') displayMode = dm; } catch(e){}
@@ -3085,6 +3157,7 @@ function init(){
   rkSetPeriod(state.payrollPeriod || 'bulanan');
   absRenderTable();
   absRenderQuickPanel();
+  smartRefresh();
   rkRenderRangeLabel();
   rkRenderCalendar();
   rkRenderDetail();
