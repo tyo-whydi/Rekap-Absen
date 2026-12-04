@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#12275a">
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
 <link rel="icon" type="image/png" sizes="48x48" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -194,6 +195,19 @@ tailwind.config = { theme: { extend: {
   .cal-day .day-ot { margin: 5px auto 0; padding: 1px 7px; border-radius: 99px; background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; font-size: 9px; font-weight: 800; white-space: nowrap; }
   /* html2canvas mengukur garis dasar teks dengan <img> sisipan; preflight Tailwind membuatnya display:block sehingga teks di foto turun ~8px */
   body > div[style*="visibility: hidden"] > img { display: inline !important; vertical-align: baseline; }
+  .menu-pop { background-color: rgba(255,255,255,.99) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: 0 16px 40px rgba(18,39,90,.22); }
+  .menu-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #1b2d5c; }
+  .menu-item:hover { background: #eef2fa; }
+  .menu-item i { width: 18px; text-align: center; }
+  .mc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; aspect-ratio: 1 / .92; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.6); background: rgba(255,255,255,.45); cursor: pointer; min-width: 0; transition: transform .12s; }
+  .mc:hover { transform: translateY(-1px); }
+  .mc.empty { border-style: dashed; border-color: rgba(148,163,184,.85); background: rgba(255,255,255,.22); }
+  .mc-d { font-size: 13px; font-weight: 800; color: #12275a; line-height: 1.1; }
+  .mc-d.red { color: #dc2626; }
+  .mc-n { font-size: 10px; font-weight: 700; color: #047857; }
+  .mc.empty .mc-n { color: #94a3b8; }
+  .mc.sel { border-color: #12275a; box-shadow: 0 0 0 2px #12275a; }
+  .mc.today:not(.sel) { border-color: #fa6401; }
   /* ===== ABSENSI UPGRADE ===== */
   .wk { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0 5px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,.55); background: rgba(255,255,255,.45); cursor: pointer; transition: all .15s; min-width: 0; }
   .wk:hover { background: rgba(255,255,255,.75); }
@@ -248,6 +262,100 @@ tailwind.config = { theme: { extend: {
     .cal-day .ot-l { display: none; }
     .cal-day .ot-p { display: inline; }
   }
+  /* ===== MODE GELAP ===== */
+  html.dark { color-scheme: dark; }
+  html.dark #bgScene .bg-ov { background: linear-gradient(180deg, rgba(5,10,26,.82), rgba(5,10,26,.93)) !important; }
+  html.dark .bg-white:not(#reportPreview):not(#reportPreview *), html.dark .emp-card, html.dark .att-card, html.dark .cal-day, html.dark .status-pill { background-color: rgba(18,30,62,.62) !important; border-color: rgba(255,255,255,.13) !important; }
+  html.dark .cal-day.is-weekend { background-color: rgba(18,30,62,.40) !important; }
+  html.dark .cal-day.is-holiday { background-color: rgba(127,29,29,.45) !important; }
+  html.dark .cal-day.selected { box-shadow: 0 0 0 2px #60a5fa !important; }
+  html.dark .emp-card.added { background-color: rgba(6,95,70,.45) !important; border-color: #10b981 !important; }
+  html.dark .att-card.is-off, html.dark tr.row-off { background-color: rgba(127,29,29,.40) !important; }
+  html.dark header.sticky, html.dark .bottom-nav { background: rgba(10,18,42,.84) !important; }
+  html.dark .bg-ink-50, html.dark .bg-ink-50\/40, html.dark .bg-ink-50\/60, html.dark .bg-ink-50\/70, html.dark .bg-slate-50, html.dark .bg-slate-100 { background-color: rgba(255,255,255,.07) !important; }
+  html.dark .bg-ink-100 { background-color: rgba(255,255,255,.10) !important; }
+  html.dark .hover\:bg-ink-200:hover, html.dark .hover\:bg-ink-100:hover, html.dark .hover\:bg-ink-50:hover { background-color: rgba(255,255,255,.16) !important; }
+  html.dark .fixed.inset-0 .bg-white:not(#reportPreview):not(#reportPreview *) { background-color: rgba(14,24,52,.97) !important; }
+  html.dark [class*="border-ink-"] { border-color: rgba(255,255,255,.13) !important; }
+  html.dark .divide-ink-100 > * + * { border-color: rgba(255,255,255,.10) !important; }
+  html.dark input:not(.cell-input):not([type=checkbox]):not([type=radio]):not(.bulk-inp), html.dark select, html.dark textarea { background-color: rgba(255,255,255,.08); color: #e8edf8; border-color: rgba(255,255,255,.18); }
+  html.dark #rkInpName { background-color: transparent; }
+  html.dark ::placeholder { color: #8795b8 !important; opacity: 1; }
+  html.dark select option { background: #121e3e; color: #e8edf8; }
+  html.dark .cell-input { color: #e8edf8; }
+  html.dark .cell-input:hover { background: rgba(255,255,255,.08); }
+  html.dark .cell-input:focus { background: rgba(59,130,246,.18); box-shadow: inset 0 0 0 2px #60a5fa; }
+  html.dark .cell-input.is-off { background: rgba(225,29,72,.22) !important; color: #fca5a5; }
+  html.dark body { color: #e8edf8; }
+  html.dark .text-ink-900, html.dark .text-ink-800, html.dark .text-ink-700 { color: #eef2fb !important; }
+  html.dark .text-ink-600 { color: #cbd5ee !important; }
+  html.dark .text-ink-500 { color: #b4c1dd !important; }
+  html.dark .text-ink-400, html.dark .text-ink-300 { color: #96a6cb !important; }
+  html.dark .tab-btn.active { color: #fff !important; }
+  html.dark .status-pill { color: #e1e8f8; }
+  html.dark .cal-day .day-num { color: #eef2fb; }
+  html.dark .cal-day .day-status { color: #b4c1dd; }
+  html.dark .cal-day[data-status="Masuk"] .day-status { color: #6ee7b7; }
+  html.dark .cal-day[data-status="Sakit"] .day-status, html.dark .cal-day[data-status="Absen"] .day-status { color: #fda4af; }
+  html.dark .cal-day[data-status="Cuti"] .day-status { color: #c4b5fd; }
+  html.dark .cal-day.is-holiday .day-num, html.dark .cal-day.is-weekend .day-num { color: #fca5a5; }
+  html.dark .cal-day .day-ot { background: rgba(245,158,11,.22); border-color: rgba(245,158,11,.5); color: #fcd34d; }
+  html.dark .ring-track { stroke: rgba(255,255,255,.14); }
+  html.dark .bg-emerald-50 { background-color: rgba(16,185,129,.16) !important; }
+  html.dark .bg-rose-50 { background-color: rgba(244,63,94,.16) !important; }
+  html.dark .bg-amber-50 { background-color: rgba(245,158,11,.16) !important; }
+  html.dark .bg-sky-50 { background-color: rgba(14,165,233,.16) !important; }
+  html.dark .bg-violet-50 { background-color: rgba(139,92,246,.16) !important; }
+  html.dark .bg-orange-50 { background-color: rgba(250,100,1,.18) !important; }
+  html.dark .bg-emerald-100 { background-color: rgba(16,185,129,.22) !important; }
+  html.dark .bg-rose-100 { background-color: rgba(244,63,94,.22) !important; }
+  html.dark .bg-amber-100 { background-color: rgba(245,158,11,.22) !important; }
+  html.dark .bg-sky-100 { background-color: rgba(14,165,233,.22) !important; }
+  html.dark .bg-violet-100 { background-color: rgba(139,92,246,.22) !important; }
+  html.dark .bg-indigo-100 { background-color: rgba(99,102,241,.24) !important; }
+  html.dark .text-emerald-700, html.dark .text-emerald-600 { color: #6ee7b7 !important; }
+  html.dark .text-rose-700, html.dark .text-rose-600, html.dark .text-rose-500, html.dark .text-rose-800 { color: #fda4af !important; }
+  html.dark .text-amber-700, html.dark .text-amber-800 { color: #fcd34d !important; }
+  html.dark .text-sky-700, html.dark .text-sky-600 { color: #7dd3fc !important; }
+  html.dark .text-violet-700 { color: #c4b5fd !important; }
+  html.dark .text-indigo-700, html.dark .text-indigo-600 { color: #a5b4fc !important; }
+  html.dark .text-slate-600, html.dark .text-slate-700 { color: #cbd5e1 !important; }
+  html.dark .wk { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); }
+  html.dark .wk:hover { background: rgba(255,255,255,.14); }
+  html.dark .wk-n { color: #9fb0d3; } html.dark .wk-d { color: #eef2fb; } html.dark .wk-c.has { color: #6ee7b7; }
+  html.dark .wk.sel { background: #2f5bbd; border-color: #60a5fa; }
+  html.dark .wk.sel .wk-n, html.dark .wk.sel .wk-c { color: #dbe6ff; }
+  html.dark .abs-chip { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #cbd5ee; }
+  html.dark .abs-chip.on { background: #2f5bbd; border-color: #60a5fa; color: #fff; }
+  html.dark .abs-chip.off.on { background: #e11d48; border-color: #fb7185; }
+  html.dark .mc { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); }
+  html.dark .mc.empty { background: rgba(255,255,255,.03); border-color: rgba(148,163,184,.4); }
+  html.dark .mc-d { color: #eef2fb; } html.dark .mc-d.red { color: #fca5a5; } html.dark .mc-n { color: #6ee7b7; } html.dark .mc.empty .mc-n { color: #64748b; }
+  html.dark .mc.sel { border-color: #60a5fa; box-shadow: 0 0 0 2px #60a5fa; }
+  html.dark .menu-pop { background-color: rgba(14,24,52,.99) !important; box-shadow: 0 16px 40px rgba(0,0,0,.5); border-color: rgba(255,255,255,.14) !important; }
+  html.dark .menu-item { color: #e8edf8; } html.dark .menu-item:hover { background: rgba(255,255,255,.09); }
+  html.dark .pay-inp { background-color: rgba(255,255,255,.08); color: #eef2fb; border-color: rgba(255,255,255,.2); }
+  html.dark .pay-inp:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96,165,250,.2); }
+  html.dark .pay-lbl { color: #9fb0d3; } html.dark .pay-sub { color: #cbd5ee; } html.dark .pay-pre, html.dark .pay-suf { color: #9fb0d3; }
+  html.dark .pay-chip { color: #bcd0ff; background: rgba(96,165,250,.18); }
+  html.dark tr.abs-grp td { background-color: rgba(255,255,255,.07) !important; border-bottom-color: rgba(255,255,255,.1); }
+  html.dark .abs-grp-card { background: rgba(255,255,255,.07); }
+  html.dark tr.abs-grp b, html.dark .abs-grp-card b { color: #eef2fb !important; }
+  html.dark tr.abs-grp span:nth-of-type(2), html.dark .abs-grp-card span:nth-of-type(2) { color: #b4c1dd !important; }
+  html.dark tr.abs-grp button, html.dark .abs-grp-card button { color: #93b4ff !important; }
+  html.dark tr.row-sel { background-color: rgba(96,165,250,.16) !important; }
+  html.dark .att-card.sel { box-shadow: 0 0 0 2px #60a5fa; }
+  html.dark #rkHistory div[style*="e8ecf3"] { background: rgba(255,255,255,.12) !important; }
+  html.dark .cov-n { color: #dbe6ff; } html.dark .cov-h { color: #94a3b8; }
+  html.dark .chk-warn { background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.4) !important; }
+  html.dark .chk-info { background: rgba(255,255,255,.06); }
+  html.dark .pj-box { background: rgba(14,165,233,.16); color: #bae6fd; }
+  html.dark .toggle-note { color: #96a6cb; }
+  @media (max-width: 1023px) { html.dark #rkDetailPanel { background-color: rgba(14,24,52,.98) !important; } }
+  .cov-n { color: #12275a; } .cov-h { color: #64748b; }
+  .chk-warn { background: rgba(254,243,199,.6); } .chk-info { background: rgba(255,255,255,.5); }
+  .pj-box { background: rgba(14,165,233,.10); color: #0c4a6e; }
+  .cal-day.selected { box-shadow: 0 0 0 2px #12275a, 0 6px 20px rgba(15,23,42,.15); }
 </style>
 </head>
 
@@ -392,6 +500,26 @@ tailwind.config = { theme: { extend: {
         <i id="absCovChev" class="fa-solid fa-chevron-down text-ink-400 text-[12px] transition-transform"></i>
       </button>
       <div id="absCovBody" class="hidden px-4 md:px-5 pb-4 pt-1 overflow-x-auto"><div id="absCovChart" style="min-width:440px;"></div></div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-ink-100 shadow-sm overflow-hidden">
+      <button onclick="absToggleMonth()" class="w-full px-4 md:px-5 py-3.5 flex items-center gap-3 text-left">
+        <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0"><i class="fa-regular fa-calendar-days text-[13px]"></i></div>
+        <div class="min-w-0 flex-1"><div class="text-[13px] font-bold text-ink-800 leading-tight">Kalender bulan</div><div id="absMonthSummary" class="text-[11px] text-ink-500 mt-0.5 truncate">—</div></div>
+        <i id="absMonthChev" class="fa-solid fa-chevron-down text-ink-400 text-[12px] transition-transform"></i>
+      </button>
+      <div id="absMonthBody" class="hidden px-4 md:px-5 pb-4 pt-1">
+        <div class="flex items-center justify-between mb-3">
+          <button onclick="absMonthShift(-1)" class="w-9 h-9 rounded-lg bg-ink-100 hover:bg-ink-200 text-ink-600 flex items-center justify-center" aria-label="Bulan sebelumnya"><i class="fa-solid fa-chevron-left text-[11px]"></i></button>
+          <div id="absMonthTitle" class="text-[14px] font-bold text-ink-900">—</div>
+          <button onclick="absMonthShift(1)" class="w-9 h-9 rounded-lg bg-ink-100 hover:bg-ink-200 text-ink-600 flex items-center justify-center" aria-label="Bulan berikutnya"><i class="fa-solid fa-chevron-right text-[11px]"></i></button>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 mb-1.5">
+          <div class="text-center text-[10px] font-bold text-ink-400 uppercase tracking-wider">Sen</div><div class="text-center text-[10px] font-bold text-ink-400 uppercase tracking-wider">Sel</div><div class="text-center text-[10px] font-bold text-ink-400 uppercase tracking-wider">Rab</div><div class="text-center text-[10px] font-bold text-ink-400 uppercase tracking-wider">Kam</div><div class="text-center text-[10px] font-bold text-ink-400 uppercase tracking-wider">Jum</div><div class="text-center text-[10px] font-bold text-ink-400 uppercase tracking-wider">Sab</div><div class="text-center text-[10px] font-bold uppercase tracking-wider" style="color:#fb7185;">Min</div>
+        </div>
+        <div id="absMonthGrid" class="grid grid-cols-7 gap-1.5"></div>
+        <p class="text-[10.5px] text-ink-400 mt-3 leading-snug">Angka = jumlah karyawan di jadwal tanggal itu. Hijau makin pekat = makin banyak orang. Kotak putus-putus = belum ada jadwal. Ketuk tanggal untuk membukanya.</p>
+      </div>
     </section>
 
     <div id="absBulkBar" class="hidden sticky z-20 top-[62px] md:top-[116px]">
@@ -629,6 +757,7 @@ tailwind.config = { theme: { extend: {
               <p class="pay-sub">Rincian</p>
               <div id="rkPayBreakdown"></div>
               <button onclick="rkCopyPay()" class="mt-3 w-full h-10 rounded-lg bg-white border border-ink-200 hover:bg-ink-50 text-ink-700 text-[12px] font-semibold flex items-center justify-center gap-1.5"><i class="fa-regular fa-copy text-[11px]"></i> Salin rincian gaji</button>
+              <button onclick="downloadSlip()" class="mt-2 w-full h-10 rounded-lg text-white text-[12px] font-semibold flex items-center justify-center gap-1.5" style="background:#12275a;"><i class="fa-solid fa-file-invoice text-[11px]"></i> Unduh slip gaji (gambar)</button>
             </div>
           </div>
         </section>
@@ -663,6 +792,7 @@ tailwind.config = { theme: { extend: {
   <div class="flex items-center justify-around max-w-md mx-auto">
     <button onclick="switchTab('absensi')" id="navAbsensi" class="bottom-nav-btn active"><i class="fa-solid fa-calendar-check"></i><span>Absensi</span></button>
     <button onclick="switchTab('rekap')" id="navRekap" class="bottom-nav-btn"><i class="fa-solid fa-user-check"></i><span>Rekap</span></button>
+    <button onclick="toggleTheme()" id="navTheme" class="bottom-nav-btn" aria-label="Ganti tema"><i class="theme-ic fa-solid fa-moon" data-sz=""></i><span class="theme-lb">Gelap</span></button>
   </div>
 </nav>
 
@@ -1112,6 +1242,21 @@ async function saveCapturedImage(){
   }
 }
 
+/* ========== MODE GELAP ========== */
+function applyThemeIcons(){
+  const dark = document.documentElement.classList.contains('dark');
+  document.querySelectorAll('.theme-ic').forEach(i => { i.className = 'theme-ic fa-solid ' + (dark ? 'fa-sun' : 'fa-moon') + ' ' + (i.dataset.sz || 'text-[12px]'); });
+  document.querySelectorAll('.theme-lb').forEach(l => { l.textContent = dark ? 'Terang' : 'Gelap'; });
+  const mc = document.querySelector('meta[name="theme-color"]');
+  if (mc) mc.setAttribute('content', dark ? '#0a1229' : '#12275a');
+}
+function toggleTheme(){
+  const dark = !document.documentElement.classList.contains('dark');
+  document.documentElement.classList.toggle('dark', dark);
+  try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch(e){}
+  applyThemeIcons();
+}
+
 /* ========== TAB SWITCH ========== */
 let currentTab = 'absensi';
 function switchTab(tab){
@@ -1135,22 +1280,30 @@ function switchTab(tab){
 
 function renderHeaderActions(){
   const box = $('headerActions');
+  const themeBtn = `<button onclick="toggleTheme()" class="hidden md:flex w-9 h-9 rounded-lg bg-white border border-ink-200 hover:bg-ink-50 text-ink-700 items-center justify-center" aria-label="Ganti tema"><i class="theme-ic fa-solid fa-moon text-[12px]"></i></button>`;
   if (currentTab === 'absensi'){
-    box.innerHTML = `
+    box.innerHTML = themeBtn + `
       <button onclick="toggleDisplayMode()" class="h-10 md:h-9 px-3 md:px-3.5 rounded-lg bg-white border border-ink-200 hover:bg-ink-50 text-ink-700 text-xs font-medium transition flex items-center gap-1.5"><i class="fa-solid fa-text-width text-[11px]"></i><span class="hidden sm:inline">${displayMode === 'short' ? 'Pendek' : 'Panjang'}</span></button>
       <button onclick="absOpenMaster()" class="hidden md:flex h-9 px-3.5 rounded-lg bg-white border border-ink-200 hover:bg-ink-50 text-ink-700 text-xs font-medium transition items-center gap-1.5"><i class="fa-solid fa-users text-[11px]"></i><span>Master</span></button>
       <button onclick="absOpenMaster()" class="md:hidden w-10 h-10 rounded-lg bg-white border border-ink-200 text-ink-700 flex items-center justify-center"><i class="fa-solid fa-users text-[13px]"></i></button>
-      <button onclick="absExportCSV()" class="hidden md:flex h-9 px-3.5 rounded-lg bg-white border border-ink-200 hover:bg-ink-50 text-ink-700 text-xs font-medium transition items-center gap-1.5"><i class="fa-solid fa-file-csv text-[11px]"></i><span>CSV</span></button>
-      <button onclick="absExportCSV()" class="md:hidden w-10 h-10 rounded-lg bg-white border border-ink-200 text-ink-700 flex items-center justify-center"><i class="fa-solid fa-file-csv text-[13px]"></i></button>
+      <div class="relative">
+        <button onclick="toggleShareMenu(event)" class="h-10 md:h-9 w-10 md:w-auto md:px-3.5 rounded-lg bg-white border border-ink-200 hover:bg-ink-50 text-ink-700 text-xs font-medium transition flex items-center justify-center gap-1.5" aria-label="Bagikan"><i class="fa-solid fa-share-nodes text-[13px] md:text-[11px]"></i><span class="hidden md:inline">Bagikan</span></button>
+        <div id="shareMenu" class="menu-pop hidden absolute right-0 top-full mt-2 w-60 rounded-xl border border-ink-100 p-1.5 z-50">
+          <button onclick="absCopyWA()" class="menu-item"><i class="fa-brands fa-whatsapp" style="color:#16a34a;"></i> Salin teks untuk WhatsApp</button>
+          <button onclick="absExportXLSX()" class="menu-item"><i class="fa-solid fa-file-excel" style="color:#15803d;"></i> Unduh Excel</button>
+          <button onclick="absExportCSV()" class="menu-item"><i class="fa-solid fa-file-csv" style="color:#475569;"></i> Unduh CSV</button>
+        </div>
+      </div>
       <button onclick="absCapture()" class="h-10 md:h-9 px-3 md:px-3.5 rounded-lg bg-brand-orange hover:bg-brand-orangeDark text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-camera text-[12px] md:text-[11px]"></i><span class="hidden md:inline">Ambil Gambar</span></button>`;
   } else {
-    box.innerHTML = `
+    box.innerHTML = themeBtn + `
       <button onclick="rkExportXLSX()" class="hidden md:flex h-9 px-3.5 rounded-lg bg-white border border-ink-200 hover:bg-ink-50 text-ink-700 text-xs font-medium transition items-center gap-1.5"><i class="fa-solid fa-file-excel text-[11px]"></i><span>Excel</span></button>
       <button onclick="rkExportXLSX()" class="md:hidden w-10 h-10 rounded-lg bg-white border border-ink-200 text-ink-700 flex items-center justify-center"><i class="fa-solid fa-file-excel text-[13px]"></i></button>
       <button onclick="rkExportCSV()" class="hidden md:flex h-9 px-3.5 rounded-lg bg-white border border-ink-200 hover:bg-ink-50 text-ink-700 text-xs font-medium transition items-center gap-1.5"><i class="fa-solid fa-file-csv text-[11px]"></i><span>CSV</span></button>
       <button onclick="rkExportCSV()" class="md:hidden w-10 h-10 rounded-lg bg-white border border-ink-200 text-ink-700 flex items-center justify-center"><i class="fa-solid fa-file-csv text-[13px]"></i></button>
       <button onclick="rkOpenReport()" class="h-10 md:h-9 px-3 md:px-3.5 rounded-lg bg-ink-900 hover:bg-ink-800 text-white text-xs font-medium transition flex items-center gap-1.5"><i class="fa-solid fa-file-lines text-[12px] md:text-[11px]"></i><span>Laporan</span></button>`;
   }
+  applyThemeIcons();
 }
 
 const DEFAULT_MASTER = {
@@ -1503,7 +1656,7 @@ function absRenderCoverage(data){
   chart.innerHTML = `<div style="display:flex;align-items:flex-end;gap:3px;height:${H + 30}px;">` + c.map((n, h) => {
     const bh = n ? Math.max(3, Math.round(n / max * H)) : 2;
     const bg = n === 0 ? '#fca5a5' : (h === peak ? '#fa6401' : '#1c3d7d');
-    return `<div title="${pad2(h)}:00 — ${n} orang" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div style="font-size:9px;font-weight:700;color:#12275a;height:13px;line-height:13px;">${n || ''}</div><div style="width:72%;height:${bh}px;border-radius:4px 4px 0 0;background:${bg};"></div><div style="font-size:9px;color:#64748b;margin-top:4px;height:12px;line-height:12px;">${pad2(h)}</div></div>`;
+    return `<div title="${pad2(h)}:00 — ${n} orang" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;"><div class="cov-n" style="font-size:9px;font-weight:700;height:13px;line-height:13px;">${n || ''}</div><div style="width:72%;height:${bh}px;border-radius:4px 4px 0 0;background:${bg};"></div><div class="cov-h" style="font-size:9px;margin-top:4px;height:12px;line-height:12px;">${pad2(h)}</div></div>`;
   }).join('') + '</div>';
 }
 function absToggleCoverage(){
@@ -1650,7 +1803,7 @@ function absRenderCheck(data){
   const warn = w.filter(x => x.level === 'warn').length, info = w.length - warn;
   if (!warn){ sum.textContent = 'Semua aman' + (info ? ` · ${info} catatan` : ''); icon.className = 'w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0'; }
   else { sum.textContent = `${warn} hal perlu dicek` + (info ? ` · ${info} catatan` : ''); icon.className = 'w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0'; }
-  body.innerHTML = w.length ? w.map(x => `<div class="rounded-lg border px-3 py-2 ${x.level === 'warn' ? 'border-amber-200' : 'border-ink-200'}" style="background:${x.level === 'warn' ? 'rgba(254,243,199,.6)' : 'rgba(255,255,255,.5)'};">
+  body.innerHTML = w.length ? w.map(x => `<div class="rounded-lg border px-3 py-2 ${x.level === 'warn' ? 'chk-warn border-amber-200' : 'chk-info border-ink-200'}">
       <div class="text-[12px] font-bold ${x.level === 'warn' ? 'text-amber-800' : 'text-ink-700'}">${x.level === 'warn' ? '⚠ ' : 'ℹ '}${esc(x.text)}</div>
       ${x.names.length ? `<div class="text-[11px] text-ink-500 mt-0.5 leading-snug">${esc(x.names.slice(0, 8).join(', '))}${x.names.length > 8 ? ` +${x.names.length - 8} lainnya` : ''}</div>` : ''}
     </div>`).join('') : '<p class="text-[12px] text-ink-500">Tidak ada masalah ditemukan. Semua karyawan punya shift dan istirahat yang sesuai, dan setiap jam ada petugas.</p>';
@@ -1757,6 +1910,7 @@ function absRenderTable(){
   absRenderChips(data);
   absRenderCoverage(data);
   absRenderCheck(data);
+  absRenderMonth();
   absSyncViewButtons();
 
   if (!data.length){
@@ -2226,6 +2380,168 @@ async function rkCopyPay(){
     else { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
     toast('success', 'Rincian gaji disalin');
   } catch(err){ toast('error', 'Gagal menyalin'); }
+}
+
+/* ========== BAGIKAN: teks WhatsApp, Excel harian ========== */
+async function copyText(text){
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+    else { const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+    return true;
+  } catch(err){ return false; }
+}
+function buildWAText(iso, data){
+  const groups = new Map();
+  data.forEach(d => { const k = absShiftKey(d); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(d); });
+  const off = data.filter(d => isOff(d.shift)).length;
+  const L = ['*JADWAL KARYAWAN*', formatDateID(iso), `Masuk ${data.length - off} · OFF ${off} · Total ${data.length}`, ''];
+  [...groups.entries()].sort((a, b) => shiftStartMin(a[0]) - shiftStartMin(b[0])).forEach(([k, arr]) => {
+    const isO = k === 'OFF';
+    const lab = isO ? '' : (k === '—' ? ' (TANPA SHIFT)' : ` (${autoShortShift(k)})`);
+    L.push(`*${isO ? 'OFF / LIBUR' : k.replace('-', ' – ')}${lab}* — ${arr.length} orang`);
+    arr.forEach((d, i) => {
+      const brk = String(d.break || '').trim();
+      L.push(`${i + 1}. ${getDisplayName(d)}${d.task ? ' · ' + d.task : ''}${!isO && brk && brk !== '-' ? ' · ist ' + brk.replace('-', '–') : ''}`);
+    });
+    L.push('');
+  });
+  return L.join('\n').trim();
+}
+async function absCopyWA(){
+  const iso = absCurrentDate();
+  const data = absGetDay(iso).filter(absMatch);
+  if (!data.length){ toast('warning', 'Tidak ada data untuk dibagikan'); return; }
+  const text = buildWAText(iso, data);
+  if (isMobile() && navigator.share){
+    try { await navigator.share({ text }); return; } catch(err){ if (err && err.name === 'AbortError') return; }
+  }
+  toast(await copyText(text) ? 'success' : 'error', 'Teks jadwal disalin, tinggal tempel di WhatsApp');
+}
+async function absExportXLSX(){
+  try {
+    await loadXLSX();
+    const iso = absCurrentDate();
+    const data = absGetDay(iso).filter(absMatch);
+    if (!data.length){ toast('warning', 'Tidak ada data'); return; }
+    const rows = [['No', 'NIK', 'Nama', 'Task', 'Sub', 'Group', 'Kelompok', 'Shift', 'Break']];
+    data.forEach((d, i) => rows.push([i + 1, d.nik || '', d.nama || '', d.task || '', d.sub || '', d.group || '', absLabel(d), d.shift || '', d.break || '']));
+    const gmap = new Map();
+    data.forEach(d => { const k = absShiftKey(d); gmap.set(k, (gmap.get(k) || 0) + 1); });
+    const ring = [['Shift', 'Kelompok', 'Jumlah orang']];
+    [...gmap.entries()].sort((a, b) => shiftStartMin(a[0]) - shiftStartMin(b[0])).forEach(([k, n]) => ring.push([k, k === 'OFF' ? 'OFF' : autoShortShift(k), n]));
+    ring.push([], ['Jam', 'Orang bertugas']);
+    absCoverage(data).forEach((n, h) => ring.push([`${pad2(h)}:00`, n]));
+    const wb = XLSX.utils.book_new();
+    const add = (aoa, name, wch) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = wch.map(w => ({ wch: w })); XLSX.utils.book_append_sheet(wb, ws, name); };
+    add(rows, 'Jadwal', [5, 12, 34, 20, 10, 18, 10, 14, 14]);
+    add(ring, 'Ringkasan', [16, 12, 14]);
+    XLSX.writeFile(wb, `schedule-${iso}.xlsx`);
+    toast('success', 'Excel jadwal diunduh');
+  } catch(err){ toast('error', err.message); }
+}
+function toggleShareMenu(e){ e.stopPropagation(); const m = $('shareMenu'); if (m) m.classList.toggle('hidden'); }
+document.addEventListener('click', () => { const m = $('shareMenu'); if (m && !m.classList.contains('hidden')) m.classList.add('hidden'); });
+
+/* ========== SLIP GAJI (gambar terpisah) ========== */
+function buildSlipHTML(){
+  const { year, month } = state.rekapCurrent;
+  const p = state.rekapProfile, pay = rkPay(), r = rkCalcPay();
+  const perLabel = { bulanan: 'Bulanan', p1: 'Periode 1–15', p2: 'Periode 16–Akhir' }[state.payrollPeriod || 'bulanan'];
+  const mn = month + 1;
+  const rows = [['Gaji harian', `${r.hadir} hari × ${IDR(pay.daily)}`, r.gajiHarian, false]];
+  if (r.evActive && r.evQualified && r.evBonus > 0) rows.push([`Insentif event ${mn}.${mn}`, `${r.evInPeriod} hari × ${IDR(Math.max(0, pay.eventRate - pay.daily))}`, r.evBonus, false]);
+  rows.push(['Lembur', `${round1(r.ot)} jam × ${IDR(pay.ot)}`, r.gajiOt, false]);
+  rows.push(['Uang kehadiran', r.kehadiranOk ? `Off ${r.off} ≤ libur ${r.libur}` : (r.noHadir ? 'Belum ada hari masuk' : `Off ${r.off} melebihi libur ${r.libur}`), r.kehadiran, !r.kehadiranOk]);
+  rows.push(['Uang jabatan', 'Tetap', r.jabatan, false]);
+  const rowsHTML = rows.map((x, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;${i ? 'border-top:1px solid #eef0f3;' : ''}">
+      <div><div style="font-size:13px;font-weight:700;color:${x[3] ? '#94a3b8' : '#0f172a'};">${esc(x[0])}</div><div style="font-size:10.5px;color:#64748b;margin-top:2px;">${esc(x[1])}</div></div>
+      <div style="font-size:14px;font-weight:800;color:${x[3] ? '#94a3b8' : '#12275a'};white-space:nowrap;">${IDR(x[2])}</div></div>`).join('');
+  const info = [['Nama', p.name], ['NIP', p.nip], ['Jabatan', p.position], ['Perusahaan', p.company]]
+    .map(([k, v]) => `<div><div style="font-size:9.5px;font-weight:700;letter-spacing:.07em;color:#94a3b8;text-transform:uppercase;">${k}</div><div style="font-size:13px;font-weight:700;color:#0f172a;margin-top:3px;">${esc(v || '-')}</div></div>`).join('');
+  return `
+    <div style="font-family:Inter,system-ui,sans-serif;background:#fff;width:800px;">
+      ${rptBand('PT Flexofast Solusi Indonesia', 'Slip Gaji', `${MONTH_NAMES[month]} ${year} · ${perLabel}`, '',
+        `<div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#b9c6e8;text-transform:uppercase;">Total diterima</div><div style="font-size:26px;font-weight:800;color:#fff;margin-top:4px;">${IDR(r.total)}</div>`)}
+      <div style="padding:0 32px 30px;">
+        ${rptPanel('Data karyawan', '', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;">${info}</div>`, 'position:relative;margin-top:-56px;margin-bottom:18px;')}
+        ${rptPanel('Rincian pendapatan', perLabel, rowsHTML, 'margin-bottom:16px;')}
+        <div style="background:linear-gradient(135deg,#12275a,#1c3d7d);border-bottom:4px solid #fa6401;border-radius:16px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+          <div><div style="font-size:10.5px;font-weight:700;letter-spacing:.1em;color:#b9c6e8;text-transform:uppercase;">Total gaji diterima</div><div style="font-size:11px;color:#d5def5;margin-top:3px;">${MONTH_NAMES[month]} ${year}</div></div>
+          <div style="font-size:32px;font-weight:800;color:#fff;letter-spacing:-.01em;">${IDR(r.total)}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;">
+          ${rptCard('Hadir', r.hadir, 'hari', '#047857', '#10b981', '#10b981')}
+          ${rptCard('Off', r.off, 'hari', '#475569', '#94a3b8', '#cbd5e1')}
+          ${rptCard('Absen/Cuti/Sakit', r.absen + r.cuti + r.sakit, 'hari', '#b91c1c', '#f87171', '#e11d48')}
+          ${rptCard('Lembur', round1(r.ot), 'jam', '#92400e', '#d97706', '#fa6401')}
+        </div>
+        ${rptFooter(`Dibuat otomatis · ${new Date().toLocaleString('id-ID')}`)}
+      </div>
+      ${rptBottomBar}
+    </div>`;
+}
+async function downloadSlip(){
+  toast('info', 'Membuat slip gaji...');
+  const { year, month } = state.rekapCurrent;
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;left:-99999px;top:0;background:#ffffff;width:800px;';
+  wrap.innerHTML = buildSlipHTML();
+  document.body.appendChild(wrap);
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await new Promise(r => setTimeout(r, 150));
+    const canvas = await html2canvas(wrap, { scale: 2, backgroundColor: '#ffffff', useCORS: true, width: 800, windowWidth: 800 });
+    canvas.toBlob(blob => {
+      if (!blob){ toast('error', 'Gagal membuat gambar'); return; }
+      const reader = new FileReader();
+      reader.onload = () => autoSaveImage(reader.result, blob, `slip-gaji-${year}-${pad2(month + 1)}.png`);
+      reader.readAsDataURL(blob);
+    }, 'image/png', 0.95);
+  } catch(err){ toast('error', 'Gagal: ' + err.message); }
+  finally { if (document.body.contains(wrap)) document.body.removeChild(wrap); }
+}
+
+/* ========== KALENDER BULAN (Absensi) ========== */
+let absMonthView = null, absMonthSelKey = '';
+function absRenderMonth(){
+  const grid = $('absMonthGrid');
+  if (!grid) return;
+  const sel = absCurrentDate();
+  const [sy, sm] = sel.split('-').map(Number);
+  const key = `${sy}-${sm}`;
+  if (!absMonthView || absMonthSelKey !== key){ absMonthView = { y: sy, m: sm - 1 }; absMonthSelKey = key; }
+  const { y, m } = absMonthView;
+  const dim = new Date(y, m + 1, 0).getDate();
+  let offset = new Date(y, m, 1).getDay() - 1; if (offset < 0) offset = 6;
+  const today = todayISO();
+  const counts = [];
+  let filled = 0, sum = 0, max = 0;
+  for (let d = 1; d <= dim; d++){
+    const n = (state.schedule[`${y}-${pad2(m + 1)}-${pad2(d)}`] || []).length;
+    counts[d] = n; if (n){ filled++; sum += n; if (n > max) max = n; }
+  }
+  $('absMonthTitle').textContent = `${MONTH_NAMES[m]} ${y}`;
+  $('absMonthSummary').textContent = filled ? `${filled}/${dim} tanggal terisi · rata-rata ${Math.round(sum / filled)} orang` : `${MONTH_NAMES[m]} ${y} belum ada jadwal`;
+  let html = '';
+  for (let i = 0; i < offset; i++) html += '<div></div>';
+  for (let d = 1; d <= dim; d++){
+    const iso = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+    const n = counts[d];
+    const dow = new Date(y, m, d).getDay();
+    const bg = n ? `background-color:rgba(16,185,129,${(0.14 + 0.40 * n / max).toFixed(2)});` : '';
+    html += `<button onclick="absGoDate('${iso}')" class="mc ${iso === sel ? 'sel' : ''} ${iso === today ? 'today' : ''} ${n ? '' : 'empty'}" style="${bg}"><span class="mc-d ${dow === 0 ? 'red' : ''}">${d}</span><span class="mc-n">${n || '·'}</span></button>`;
+  }
+  grid.innerHTML = html;
+}
+function absMonthShift(delta){
+  const dt = new Date(absMonthView.y, absMonthView.m + delta, 1);
+  absMonthView = { y: dt.getFullYear(), m: dt.getMonth() };
+  absRenderMonth();
+}
+function absToggleMonth(){
+  const b = $('absMonthBody'), ch = $('absMonthChev');
+  b.classList.toggle('hidden');
+  if (ch) ch.style.transform = b.classList.contains('hidden') ? '' : 'rotate(180deg)';
 }
 
 /* ========== EXPORT CSV ========== */
@@ -2952,7 +3268,26 @@ function rkRenderPay(){
        <div class="tabular-nums" style="font-size:24px;font-weight:800;line-height:1.1;margin-top:4px;">${IDR(r.total)}</div>
      </div>` +
     (r.kosong > 0 ? `<p class="text-[10.5px] mt-2" style="color:#b45309;">${r.kosong} tanggal belum diisi statusnya (belum dihitung)</p>` : '');
+  if (r.kosong > 0){
+    const pj = rkProject();
+    box.innerHTML += `<div class="pj-box mt-3 rounded-lg px-3 py-2.5 text-[11.5px] leading-snug">Proyeksi bila ${pj.filled} tanggal yang belum diisi menjadi Masuk (Minggu Off): <b class="tabular-nums">${IDR(pj.calc.total)}</b></div>`;
+  }
   rkRenderHistory();
+}
+
+function rkProject(){
+  const { year, month } = state.rekapCurrent;
+  const dim = new Date(year, month + 1, 0).getDate();
+  const md = rkMonthData();
+  const period = state.payrollPeriod || 'bulanan';
+  const clone = JSON.parse(JSON.stringify({ days: md.days || {}, event: md.event }));
+  let filled = 0;
+  for (let d = 1; d <= dim; d++){
+    if (!rkPeriodHas(period, d)) continue;
+    const x = clone.days[d] || (clone.days[d] = {});
+    if (!x.status){ x.status = new Date(year, month, d).getDay() === 0 ? 'Off' : 'Masuk'; filled++; }
+  }
+  return { filled, calc: rkCalcFor(year, month, clone, period) };
 }
 
 /* Riwayat gaji per bulan (bulan penuh) */
@@ -3193,6 +3528,17 @@ function init(){
   $('restoreInput').addEventListener('change', e => { const f = e.target.files[0]; if (f) restoreData(f); e.target.value = ''; });
   $('xlsxInput').addEventListener('change', e => { const f = e.target.files[0]; if (f) absImportExcel(f); e.target.value = ''; });
   window.addEventListener('resize', () => { if (!isSheetMode()) rkCloseSheet(); });
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || currentTab !== 'absensi' || document.body.classList.contains('sheet-open')) return;
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (e.key === 'ArrowLeft') absShiftDay(-1);
+    else if (e.key === 'ArrowRight') absShiftDay(1);
+    else if (e.key === 't' || e.key === 'T') absToday();
+    else if (e.key === '/'){ e.preventDefault(); const el = $('absRowSearch'); if (el) el.focus(); }
+  });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  applyThemeIcons();
   initMotion();
   maybeBackupReminder();
   document.addEventListener('keydown', e => {
