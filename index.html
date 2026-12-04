@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Flexoflow">
-<title>Flexoflow · Dashboard Absensi & Rekap</title>
+<title>Flexoflow Smart Center · Dashboard Absensi & Rekap</title>
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -357,6 +357,35 @@ tailwind.config = { theme: { extend: {
   .pj-box { background: rgba(14,165,233,.10); color: #0c4a6e; }
   .cal-day.selected { box-shadow: 0 0 0 2px #12275a, 0 6px 20px rgba(15,23,42,.15); }
 </style>
+
+<style id="flexoflow-upgrade-css">
+#ffUpgradeDock{position:fixed;right:18px;bottom:18px;z-index:55;display:flex;gap:8px;align-items:center}
+#ffSaveState{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(148,163,184,.28);border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 8px 28px rgba(15,23,42,.12);font:700 11px Inter,system-ui,sans-serif;color:#334155;backdrop-filter:blur(12px)}
+#ffSaveDot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.12)}
+#ffSaveState[data-state="saving"] #ffSaveDot{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.14)}
+#ffSaveState[data-state="error"] #ffSaveDot{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.14)}
+#ffAuditOpen{border:0;border-radius:999px;padding:10px 14px;background:#12275a;color:white;font:800 11px Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(18,39,90,.25);cursor:pointer}
+#ffAuditOpen:hover{transform:translateY(-1px);background:#1c3d7d}
+#ffAuditModal{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.55);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px}
+#ffAuditModal.open{display:flex}
+#ffAuditCard{width:min(760px,100%);max-height:min(86vh,900px);overflow:auto;background:#fff;color:#172554;border-radius:22px;box-shadow:0 24px 80px rgba(0,0,0,.28)}
+#ffAuditCard .ff-head{position:sticky;top:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);padding:18px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;z-index:2}
+#ffAuditCard .ff-body{padding:18px 20px}
+.ff-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.ff-metric{border:1px solid #e2e8f0;border-radius:14px;padding:12px;background:#f8fafc}
+.ff-metric strong{display:block;font-size:22px;line-height:1.2}
+.ff-metric span{font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ff-issue{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #eef2f7;font-size:12px;line-height:1.5}
+.ff-issue:last-child{border:0}
+.ff-issue b{display:block;color:#1e293b}
+.ff-pill{font-size:9px;font-weight:800;padding:3px 7px;border-radius:999px;white-space:nowrap;height:max-content}
+.ff-pill.err{background:#fee2e2;color:#991b1b}.ff-pill.warn{background:#fef3c7;color:#92400e}.ff-pill.ok{background:#dcfce7;color:#166534}
+.ff-action{border:1px solid #cbd5e1;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800;color:#334155;background:#fff}
+.ff-action.primary{background:#12275a;color:#fff;border-color:#12275a}
+@media(max-width:640px){#ffUpgradeDock{right:10px;bottom:calc(12px + env(safe-area-inset-bottom));left:10px;justify-content:flex-end}#ffSaveState{margin-right:auto;padding:8px 10px}#ffAuditOpen{padding:10px 12px}.ff-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#ffAuditCard .ff-body{padding:14px}}
+@media print{#ffUpgradeDock,#ffAuditModal{display:none!important}}
+</style>
+
 </head>
 
 <body class="text-ink-800 min-h-screen flex flex-col">
@@ -896,6 +925,31 @@ tailwind.config = { theme: { extend: {
       </div>
     </div>
   </div>
+</div>
+
+
+<div id="ffUpgradeDock" class="no-print" aria-label="Status aplikasi">
+  <div id="ffSaveState" data-state="saved" role="status" aria-live="polite"><span id="ffSaveDot"></span><span id="ffSaveText">Data tersimpan</span></div>
+  <button id="ffAuditOpen" type="button" onclick="ffOpenAudit()">✦ Pusat Kualitas</button>
+</div>
+<div id="ffAuditModal" role="dialog" aria-modal="true" aria-labelledby="ffAuditTitle" onclick="if(event.target===this)ffCloseAudit()">
+  <section id="ffAuditCard">
+    <div class="ff-head">
+      <div><div style="font-size:16px;font-weight:900" id="ffAuditTitle">Pusat Kualitas Flexoflow</div><div style="font-size:10px;color:#64748b;margin-top:3px">Pemeriksaan data, konsistensi, dan keamanan penyimpanan</div></div>
+      <button class="ff-action" type="button" onclick="ffCloseAudit()" aria-label="Tutup">✕</button>
+    </div>
+    <div class="ff-body">
+      <div id="ffAuditSummary" class="ff-metric-grid"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="ff-action primary" type="button" onclick="ffRunAudit()">↻ Periksa ulang</button>
+        <button class="ff-action" type="button" onclick="backupData()">↓ Cadangkan data</button>
+        <button class="ff-action" type="button" onclick="ffExportAudit()">↓ Unduh hasil audit</button>
+      </div>
+      <div style="font-size:12px;font-weight:900;margin-bottom:5px">Hasil pemeriksaan</div>
+      <div id="ffAuditIssues" style="border-top:1px solid #e2e8f0"></div>
+      <div style="font-size:10px;color:#64748b;margin-top:14px;line-height:1.6">Catatan: NIK kosong untuk kategori PKL/NON PKL tidak dihitung sebagai kesalahan. Pemeriksaan ini hanya membaca data lokal dan tidak mengirim data ke server.</div>
+    </div>
+  </section>
 </div>
 
 <div id="toastWrap" class="fixed top-16 md:top-20 right-3 left-3 md:left-auto md:right-5 z-[60] space-y-2 no-print pointer-events-none"></div>
@@ -1479,7 +1533,27 @@ function load(){
   } catch(e){}
 }
 let saveT = null;
-function persist(){ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }, 200); }
+function ffSetSaveState(status, message){
+  const el = document.getElementById('ffSaveState');
+  const tx = document.getElementById('ffSaveText');
+  if (!el || !tx) return;
+  el.dataset.state = status;
+  tx.textContent = message;
+}
+function persist(){
+  clearTimeout(saveT);
+  ffSetSaveState('saving', 'Menyimpan...');
+  saveT = setTimeout(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      ffSetSaveState('saved', 'Data tersimpan');
+    } catch(e) {
+      ffSetSaveState('error', 'Gagal menyimpan');
+      console.error('Flexoflow: penyimpanan lokal gagal', e);
+      if (typeof toast === 'function') toast('error', 'Penyimpanan gagal. Segera unduh cadangan dan kurangi ukuran foto/data.');
+    }
+  }, 200);
+}
 
 /* ========== ABSENSI ========== */
 function absCurrentDate(){ return $('absDateInput').value || '2026-10-01'; }
@@ -3486,6 +3560,7 @@ async function downloadReport(){
 function init(){
   try { const dm = localStorage.getItem('display_mode'); if (dm === 'long' || dm === 'short') displayMode = dm; } catch(e){}
   load(); seedInitial();
+  ffSetSaveState('saved', 'Data tersimpan');
   $('yearNow').textContent = new Date().getFullYear();
   $('absDateInput').value = todayISO();
   fillDatalists();
@@ -3550,6 +3625,83 @@ function init(){
     }
   });
 }
+
+
+/* ========== FLEXOFLOW QUALITY CENTER UPGRADE ========== */
+let ffLastAudit = [];
+function ffNorm(v){ return String(v ?? '').trim().toLowerCase().replace(/\s+/g,' '); }
+function ffIsTrainee(e){
+  const cat = ffNorm(e?.cat), sub = ffNorm(e?.sub), group = ffNorm(e?.group);
+  return ['pkl','non pkl','non-pkl'].includes(cat) || ['pkl','non pkl','non-pkl'].includes(sub) || ['pkl','non pkl','non-pkl'].includes(group);
+}
+function ffRunAudit(){
+  const issues = [];
+  const employees = Array.isArray(state.master?.employees) ? state.master.employees : [];
+  const nameMap = new Map(), nikMap = new Map();
+  let missingNikAllowed = 0, missingNikRegular = 0;
+  employees.forEach((e,i) => {
+    const name = ffNorm(e.nama), nik = String(e.nik ?? '').trim();
+    if (!name) issues.push({level:'err',where:`Master karyawan · baris ${i+1}`,message:'Nama karyawan kosong.'});
+    if (name){ if(!nameMap.has(name)) nameMap.set(name,[]); nameMap.get(name).push(i+1); }
+    if (!nik && ffIsTrainee(e)) missingNikAllowed++;
+    else if (!nik && !ffIsTrainee(e)){ missingNikRegular++; issues.push({level:'warn',where:`Master · ${e.nama||'Baris '+(i+1)}`,message:'NIK kosong. Pastikan memang tidak diwajibkan untuk kategori ini.'}); }
+    if (nik){ if(!nikMap.has(nik)) nikMap.set(nik,[]); nikMap.get(nik).push(e.nama||`Baris ${i+1}`); }
+  });
+  nameMap.forEach((rows,name)=>{ if(rows.length>1) issues.push({level:'warn',where:'Master karyawan',message:`Nama sama "${name}" pada baris ${rows.join(', ')}. Pastikan bukan data orang yang berbeda.`}); });
+  nikMap.forEach((rows,nik)=>{ if(rows.length>1) issues.push({level:'err',where:'Master karyawan',message:`NIK ${nik} dipakai lebih dari sekali: ${rows.join(', ')}.`}); });
+
+  const schedule = state.schedule && typeof state.schedule === 'object' ? state.schedule : {};
+  let dayCount=0, scheduleCount=0, duplicateRows=0, missingShift=0, noMaster=0;
+  Object.entries(schedule).forEach(([date, rows])=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) issues.push({level:'warn',where:'Jadwal',message:`Format tanggal tidak valid: ${date}.`});
+    if(!Array.isArray(rows)){ issues.push({level:'err',where:`Jadwal ${date}`,message:'Format data jadwal bukan daftar karyawan.'}); return; }
+    dayCount++; scheduleCount += rows.length;
+    const seen = new Set();
+    rows.forEach((r,i)=>{
+      const key = String(r.nik||'').trim() ? 'nik:'+String(r.nik).trim() : (ffNorm(r.nama) || `row:${i}`);
+      if(seen.has(key)){ duplicateRows++; issues.push({level:'err',where:`Jadwal ${date}`,message:`${r.nama||'Baris '+(i+1)} tercatat lebih dari sekali.`}); }
+      seen.add(key);
+      if(!String(r.shift||'').trim()){ missingShift++; issues.push({level:'warn',where:`Jadwal ${date} · ${r.nama||'Baris '+(i+1)}`,message:'Shift belum diisi.'}); }
+      const hasProfile = employees.some(e => (r.nik && String(e.nik||'').trim()===String(r.nik).trim()) || (r.nama && ffNorm(e.nama)===ffNorm(r.nama)));
+      if(r.nama && !hasProfile){ noMaster++; issues.push({level:'warn',where:`Jadwal ${date} · ${r.nama}`,message:'Tidak ditemukan di master karyawan. Periksa apakah karyawan baru atau profil belum ditambahkan.'}); }
+    });
+  });
+  let storageBytes=0;
+  try{ storageBytes=new Blob([JSON.stringify(state)]).size; }catch(e){}
+  const kb=(storageBytes/1024).toFixed(1);
+  const errors=issues.filter(x=>x.level==='err').length, warnings=issues.filter(x=>x.level==='warn').length;
+  ffLastAudit = issues;
+  const summary = document.getElementById('ffAuditSummary');
+  const list = document.getElementById('ffAuditIssues');
+  if(summary) summary.innerHTML = [
+    [employees.length,'Karyawan master'],[scheduleCount,'Baris jadwal'],[dayCount,'Tanggal terisi'],
+    [errors,'Kesalahan data'],[warnings,'Peringatan'],[kb+' KB','Ukuran data lokal']
+  ].map(([n,l])=>`<div class="ff-metric"><strong>${esc(n)}</strong><span>${esc(l)}</span></div>`).join('');
+  if(list){
+    if(!issues.length) list.innerHTML='<div class="ff-issue"><span class="ff-pill ok">AMAN</span><div><b>Tidak ditemukan masalah.</b> Data master dan jadwal terlihat konsisten.</div></div>';
+    else list.innerHTML=issues.slice(0,250).map(x=>`<div class="ff-issue"><span class="ff-pill ${x.level==='err'?'err':'warn'}">${x.level==='err'?'ERROR':'CEK'}</span><div><b>${esc(x.where)}</b>${esc(x.message)}</div></div>`).join('')+(issues.length>250?`<div style="padding:10px;color:#64748b;font-size:11px">Menampilkan 250 dari ${issues.length} temuan.</div>`:'');
+  }
+  return {employees:employees.length,scheduleCount,dayCount,errors,warnings,missingNikAllowed,missingNikRegular,duplicateRows,missingShift,noMaster,storageBytes,issues};
+}
+function ffOpenAudit(){ document.getElementById('ffAuditModal')?.classList.add('open'); ffRunAudit(); }
+function ffCloseAudit(){ document.getElementById('ffAuditModal')?.classList.remove('open'); }
+function ffExportAudit(){
+  const a=ffRunAudit();
+  const rows=[['Level','Lokasi','Temuan'],...a.issues.map(x=>[x.level,x.where,x.message])];
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  downloadBlob('\ufeff'+csv,`audit-flexoflow-${todayISO()}.csv`,'text/csv;charset=utf-8');
+  if(typeof toast==='function') toast('success','Hasil audit berhasil diunduh');
+}
+window.addEventListener('storage', e=>{
+  if(e.key===KEY && e.newValue && e.newValue!==e.oldValue){
+    ffSetSaveState('error','Data berubah di tab lain');
+    if(typeof toast==='function') toast('warning','Data Flexoflow berubah di tab/perangkat browser lain. Muat ulang bila ingin mengambil versi terbaru.');
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') ffCloseAudit();
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='q'){e.preventDefault();ffOpenAudit();}
+});
 
 document.addEventListener('DOMContentLoaded', init);
 </script>
