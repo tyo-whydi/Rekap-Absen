@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Flexoflow">
-<title>Flexoflow Smart Center · Dashboard Absensi & Rekap</title>
+<title>Flexoflow Smart Center — Premium</title>
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -386,9 +386,234 @@ tailwind.config = { theme: { extend: {
 @media print{#ffUpgradeDock,#ffAuditModal{display:none!important}}
 </style>
 
+
+<style id="ff-ultimate-css">
+:root{--ff-ink:#12275a;--ff-orange:#fa6401}
+#ffUltimateBar{max-width:1400px;margin:14px auto 0;padding:0 12px;width:100%;position:relative;z-index:5}
+#ffUltimateBar .ff-hero{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:18px 20px;color:#fff;background:linear-gradient(115deg,#101e49 0%,#1d4388 58%,#2865a6 100%);box-shadow:0 16px 42px rgba(7,20,54,.22)}
+#ffUltimateBar .ff-hero:before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-90px;top:-180px;background:radial-gradient(circle,rgba(255,255,255,.23),transparent 68%)}
+#ffUltimateBar .ff-hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:70px;bottom:-175px}
+#ffUltimateBar .ff-hero-inner{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+#ffUltimateBar .ff-kicker{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#b9cdf4;font-weight:800}
+#ffUltimateBar .ff-hero h2{font-size:clamp(18px,2.4vw,25px);font-weight:800;letter-spacing:-.04em;margin-top:4px}
+#ffUltimateBar .ff-hero p{font-size:11px;color:#d7e3fa;margin-top:4px}
+#ffUltimateBar .ff-hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ff-pro-btn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;border-radius:11px;padding:10px 13px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:8px;backdrop-filter:blur(10px);transition:.18s}
+.ff-pro-btn:hover{background:rgba(255,255,255,.22);transform:translateY(-1px)}
+.ff-pro-btn.hot{background:#fa6401;border-color:#fa6401}
+#ffUltimateStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
+.ff-pro-stat{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.11);border-radius:13px;padding:10px 12px;min-width:0;backdrop-filter:blur(9px)}
+.ff-pro-stat span{display:block;color:#c8d7f2;font-size:9px;text-transform:uppercase;letter-spacing:.09em;font-weight:800}
+.ff-pro-stat b{display:block;color:#fff;font-size:20px;line-height:1.2;margin-top:3px;font-variant-numeric:tabular-nums}
+#ffUltimateDock{position:fixed;right:18px;bottom:76px;z-index:58;display:flex;flex-direction:column;gap:8px}
+.ff-dock-btn{width:48px;height:48px;border:1px solid rgba(255,255,255,.18);border-radius:16px;background:#12275a;color:#fff;box-shadow:0 12px 28px rgba(10,25,65,.28);display:grid;place-items:center;font-size:16px;transition:.18s}
+.ff-dock-btn:hover{transform:translateY(-2px);background:#1c3d7d}
+.ff-dock-btn.orange{background:#fa6401}
+.ff-modal{position:fixed;inset:0;z-index:100;background:rgba(5,12,30,.62);backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;padding:8vh 14px 20px}
+.ff-modal.open{display:flex}
+.ff-modal-card{width:min(720px,100%);max-height:84vh;overflow:hidden;border-radius:22px;background:#f8faff;color:#172554;box-shadow:0 28px 100px rgba(0,0,0,.38);display:flex;flex-direction:column}
+.ff-modal-head{padding:17px 18px;border-bottom:1px solid #e2e8f0;background:#fff;display:flex;align-items:center;gap:12px}
+.ff-modal-head input{width:100%;border:0!important;outline:none!important;background:transparent!important;font-size:15px!important;color:#172554!important}
+.ff-modal-body{padding:12px;overflow:auto}
+.ff-cmd{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;text-align:left;color:#24365d;font-size:12px;font-weight:700}
+.ff-cmd:hover{background:#eaf0fb}
+.ff-cmd i{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#e4ebfa;color:#244681}
+.ff-cmd small{display:block;color:#71809c;font-size:10px;font-weight:500;margin-top:2px}
+.ff-result{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #e5eaf3}
+.ff-result:last-child{border:0}
+.ff-result b{display:block;font-size:12px;color:#1e2f54}
+.ff-result small{display:block;color:#71809c;font-size:10px;margin-top:3px}
+.ff-result button{padding:7px 10px;border-radius:9px;background:#12275a;color:white;font-size:10px;font-weight:800}
+#ffProPrefs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ff-pref{border:1px solid #dce4f1;border-radius:14px;background:#fff;padding:13px}
+.ff-pref b{display:block;font-size:12px;color:#1e2f54}
+.ff-pref p{font-size:10px;color:#71809c;margin-top:3px}
+.ff-pref button{margin-top:10px;background:#12275a;color:#fff;border-radius:9px;padding:8px 10px;font-size:10px;font-weight:800}
+html.dark #ffUltimateBar .ff-hero{border-color:rgba(255,255,255,.13)}
+html.dark .ff-modal-card{background:#101b36;color:#e8edf8}
+html.dark .ff-modal-head{background:#14213f;border-color:rgba(255,255,255,.1)}
+html.dark .ff-modal-head input{color:#e8edf8!important}
+html.dark .ff-cmd{color:#e8edf8}
+html.dark .ff-cmd:hover{background:rgba(255,255,255,.08)}
+html.dark .ff-cmd i{background:rgba(96,165,250,.15);color:#9ec5ff}
+html.dark .ff-result{border-color:rgba(255,255,255,.1)}
+html.dark .ff-result b,html.dark .ff-pref b{color:#e8edf8}
+html.dark .ff-result small,html.dark .ff-pref p{color:#9fb0d3}
+html.dark .ff-pref{background:#14213f;border-color:rgba(255,255,255,.12)}
+@media(max-width:700px){
+ #ffUltimateBar{padding:0 10px;margin-top:9px}
+ #ffUltimateBar .ff-hero{padding:15px;border-radius:18px}
+ #ffUltimateBar .ff-hero-actions{width:100%}
+ #ffUltimateBar .ff-pro-btn{flex:1;justify-content:center;padding:10px 8px}
+ #ffUltimateStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ffUltimateDock{right:10px;bottom:calc(82px + env(safe-area-inset-bottom))}
+ .ff-dock-btn{width:43px;height:43px;border-radius:14px}
+ #ffProPrefs{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.ff-dock-btn,.ff-pro-btn{transition:none!important}}
+@media print{#ffUltimateBar,#ffUltimateDock,.ff-modal{display:none!important}}
+</style>
+
+
+<style id="ff-premium-visual-upgrade">
+/* ===== FLEXOFLOW PREMIUM VISUAL LAYER ===== */
+:root{
+ --ffp-ink:#17243b;--ffp-muted:#71809a;--ffp-line:rgba(148,163,184,.19);
+ --ffp-blue:#4776f5;--ffp-cyan:#21c8d5;--ffp-violet:#8968f7;
+ --ffp-shadow:0 16px 45px rgba(31,55,105,.09);
+ --ffp-glass:rgba(255,255,255,.82);
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+ radial-gradient(ellipse at 8% 0%,rgba(87,129,255,.095),transparent 34%),
+ radial-gradient(ellipse at 92% 8%,rgba(35,200,213,.075),transparent 29%),
+ #f5f7fc!important;
+ color:var(--ffp-ink);
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.23;
+ background-image:radial-gradient(rgba(104,130,180,.24) .65px,transparent .65px);
+ background-size:19px 19px;
+}
+header,.header,.topbar,.navbar{
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+#ffUltimateBar .ff-hero{
+ position:relative;overflow:hidden;
+ background:linear-gradient(118deg,#101d3c 0%,#1d3c78 48%,#3567d9 100%)!important;
+ border:1px solid rgba(255,255,255,.18)!important;
+ box-shadow:0 20px 55px rgba(29,60,120,.22),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+#ffUltimateBar .ff-hero:before{
+ content:"";position:absolute;width:340px;height:340px;border-radius:50%;
+ right:-95px;top:-210px;background:rgba(255,255,255,.13);
+ box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025);
+}
+#ffUltimateBar .ff-hero:after{
+ content:"";position:absolute;width:180px;height:180px;border-radius:50%;
+ right:23%;bottom:-145px;background:rgba(40,220,220,.19);filter:blur(2px);
+}
+#ffUltimateBar .ff-hero>*{position:relative;z-index:1}
+#ffUltimateBar .ff-hero h2{
+ letter-spacing:-.045em;font-size:clamp(21px,3vw,29px);
+ text-shadow:0 3px 18px rgba(0,0,0,.15)
+}
+#ffUltimateStats>div{
+ background:rgba(255,255,255,.91)!important;border:1px solid rgba(226,232,240,.9)!important;
+ border-radius:17px!important;box-shadow:0 8px 24px rgba(37,61,110,.055)!important;
+ transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+#ffUltimateStats>div:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(37,61,110,.11)!important;border-color:rgba(71,118,245,.28)!important}
+.ff-pro-btn{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease!important}
+.ff-pro-btn:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 9px 20px rgba(18,35,72,.16)}
+button,.btn,[role=button]{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+button:active,.btn:active{transform:scale(.985)}
+/* Consistent soft surfaces for common dashboard panels */
+.card,.panel,.stat-card,.summary-card,.content-card,.table-wrap,.modal-content{
+ border-color:var(--ffp-line)!important;
+ box-shadow:var(--ffp-shadow);
+}
+.card,.panel,.stat-card,.summary-card,.content-card{
+ border-radius:17px!important;
+}
+input,select,textarea{
+ border-radius:10px!important;transition:border-color .18s ease,box-shadow .18s ease;
+}
+input:focus,select:focus,textarea:focus{
+ outline:none!important;border-color:rgba(71,118,245,.65)!important;
+ box-shadow:0 0 0 3px rgba(71,118,245,.12)!important;
+}
+table{border-collapse:separate;border-spacing:0}
+thead th{letter-spacing:.035em}
+tbody tr{transition:background .15s ease}
+tbody tr:hover{background:rgba(71,118,245,.045)!important}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(113,128,154,.35);border:2px solid transparent;background-clip:padding-box;border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(71,118,245,.55);background-clip:padding-box}
+#ffUltimateDock button,#ffUltimateDock .ff-pro-btn{
+ border:1px solid rgba(255,255,255,.35)!important;
+ box-shadow:0 8px 24px rgba(24,43,82,.2)!important;
+ backdrop-filter:blur(12px);
+}
+.ff-modal{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.ff-modal>div,.ff-modal .modal-content{
+ border:1px solid rgba(255,255,255,.55)!important;
+ box-shadow:0 25px 80px rgba(10,25,55,.28)!important;
+ border-radius:20px!important;
+}
+@keyframes ffp-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+#ffUltimateBar{animation:ffp-rise .55s ease both}
+#ffUltimateStats{animation:ffp-rise .7s ease both}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+html.dark body{
+ background:radial-gradient(ellipse at 8% 0%,rgba(71,118,245,.12),transparent 35%),#0b1220!important;
+ color:#e7edf8;
+}
+html.dark #ffUltimateStats>div{
+ background:rgba(23,34,56,.92)!important;border-color:rgba(148,163,184,.14)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.18)!important;
+}
+html.dark .card,html.dark .panel,html.dark .stat-card,html.dark .summary-card,html.dark .content-card{
+ box-shadow:0 14px 38px rgba(0,0,0,.18);
+}
+html.dark tbody tr:hover{background:rgba(91,131,255,.09)!important}
+@media(max-width:700px){
+ #ffUltimateBar .ff-hero{box-shadow:0 14px 32px rgba(29,60,120,.2)!important}
+ #ffUltimateStats>div{border-radius:14px!important}
+}
+</style>
+
 </head>
 
 <body class="text-ink-800 min-h-screen flex flex-col">
+
+<div id="ffUltimateDock" class="no-print" aria-label="Quick tools">
+ <button class="ff-dock-btn" onclick="ffOpenCommand()" title="Command Center · Ctrl+K" aria-label="Command Center"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+ <button class="ff-dock-btn" onclick="ffOpenGlobalSearch()" title="Cari karyawan" aria-label="Cari karyawan"><i class="fa-solid fa-users"></i></button>
+ <button class="ff-dock-btn orange" onclick="ffDownloadBackup()" title="Backup data" aria-label="Backup data"><i class="fa-solid fa-cloud-arrow-down"></i></button>
+</div>
+
+<div id="ffCommandModal" class="ff-modal no-print" onclick="if(event.target===this)ffCloseModal('ffCommandModal')">
+ <div class="ff-modal-card">
+  <div class="ff-modal-head"><i class="fa-solid fa-wand-magic-sparkles text-blue-700"></i><input id="ffCommandInput" placeholder="Ketik perintah, mis. buka master, audit, backup..." autocomplete="off"><button onclick="ffCloseModal('ffCommandModal')" class="text-slate-400 px-2"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="ff-modal-body" id="ffCommandList"></div>
+  <div class="px-4 py-3 border-t border-slate-200 text-[10px] text-slate-500 bg-white">Pintasan: <b>Ctrl + K</b> buka command center · <b>Ctrl + Shift + Q</b> audit data · <b>Esc</b> tutup</div>
+ </div>
+</div>
+
+<div id="ffSearchModal" class="ff-modal no-print" onclick="if(event.target===this)ffCloseModal('ffSearchModal')">
+ <div class="ff-modal-card">
+  <div class="ff-modal-head"><i class="fa-solid fa-magnifying-glass text-blue-700"></i><input id="ffGlobalSearchInput" placeholder="Cari nama, NIK, task, atau group..." autocomplete="off"><button onclick="ffCloseModal('ffSearchModal')" class="text-slate-400 px-2"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="ff-modal-body" id="ffGlobalSearchResults"><div class="p-5 text-center text-xs text-slate-500">Mulai ketik untuk mencari data master karyawan.</div></div>
+ </div>
+</div>
+
+<div id="ffSettingsModal" class="ff-modal no-print" onclick="if(event.target===this)ffCloseModal('ffSettingsModal')">
+ <div class="ff-modal-card">
+  <div class="ff-modal-head"><i class="fa-solid fa-sliders text-blue-700"></i><div class="font-extrabold text-sm flex-1">Preferensi Flexoflow</div><button onclick="ffCloseModal('ffSettingsModal')" class="text-slate-400 px-2"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="ff-modal-body">
+   <div id="ffProPrefs">
+    <div class="ff-pref"><b><i class="fa-solid fa-moon mr-2"></i>Tampilan</b><p>Ganti tema terang atau gelap.</p><button onclick="toggleTheme();ffRenderPrefs()">Ganti tema</button></div>
+    <div class="ff-pref"><b><i class="fa-solid fa-compress mr-2"></i>Mode ringkas</b><p>Kurangi jarak antar komponen untuk layar kerja.</p><button id="ffCompactToggle" onclick="ffToggleCompact()">Aktif/nonaktifkan</button></div>
+    <div class="ff-pref"><b><i class="fa-solid fa-keyboard mr-2"></i>Pintasan keyboard</b><p>Gunakan Ctrl+K untuk perintah cepat, Esc untuk menutup panel.</p><button onclick="ffOpenCommand()">Lihat perintah</button></div>
+    <div class="ff-pref"><b><i class="fa-solid fa-clipboard-check mr-2"></i>Audit kualitas data</b><p>Periksa duplikasi, shift kosong, dan profil tidak terpetakan.</p><button onclick="ffCloseModal('ffSettingsModal');ffOpenAudit()">Jalankan audit</button></div>
+    <div class="ff-pref"><b><i class="fa-solid fa-file-export mr-2"></i>Ekspor data</b><p>Unduh salinan lengkap data Flexoflow dalam format JSON.</p><button onclick="ffDownloadBackup()">Unduh backup</button></div>
+    <div class="ff-pref"><b><i class="fa-solid fa-clock-rotate-left mr-2"></i>Riwayat aktivitas</b><p id="ffActivityCount">Aktivitas lokal pada browser ini.</p><button onclick="ffShowActivity()">Lihat aktivitas</button></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div id="ffActivityModal" class="ff-modal no-print" onclick="if(event.target===this)ffCloseModal('ffActivityModal')">
+ <div class="ff-modal-card">
+  <div class="ff-modal-head"><i class="fa-solid fa-clock-rotate-left text-blue-700"></i><div class="font-extrabold text-sm flex-1">Riwayat aktivitas lokal</div><button onclick="ffCloseModal('ffActivityModal')" class="text-slate-400 px-2"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="ff-modal-body" id="ffActivityList"></div>
+ </div>
+</div>
+
 <div id="bgScene" aria-hidden="true"><div class="bg-img"><svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd6e4"/><stop offset="1" stop-color="#9aa6bd"/></linearGradient>
@@ -435,6 +660,29 @@ tailwind.config = { theme: { extend: {
     </div>
   </div>
 </header>
+<div id="ffUltimateBar" class="no-print">
+ <div class="ff-hero">
+  <div class="ff-hero-inner">
+   <div>
+    <div class="ff-kicker"><i class="fa-solid fa-cubes-stacked mr-1"></i> FLEXOFLOW · OPERATIONS WORKSPACE</div>
+    <h2>Smart Workforce Control Center</h2>
+    <p id="ffProDateLine">Ringkasan operasional · Data lokal terlindungi di browser ini</p>
+   </div>
+   <div class="ff-hero-actions">
+    <button class="ff-pro-btn" onclick="ffOpenGlobalSearch()"><i class="fa-solid fa-magnifying-glass"></i> Cari karyawan</button>
+    <button class="ff-pro-btn" onclick="ffOpenCommand()"><i class="fa-solid fa-wand-magic-sparkles"></i> Command Center</button>
+    <button class="ff-pro-btn hot" onclick="ffDownloadBackup()"><i class="fa-solid fa-shield-halved"></i> Backup sekarang</button>
+   </div>
+  </div>
+  <div id="ffUltimateStats">
+   <div class="ff-pro-stat"><span>Master karyawan</span><b id="ffProEmployees">—</b></div>
+   <div class="ff-pro-stat"><span>Tanggal terjadwal</span><b id="ffProDays">—</b></div>
+   <div class="ff-pro-stat"><span>Baris jadwal</span><b id="ffProRows">—</b></div>
+   <div class="ff-pro-stat"><span>Kualitas data</span><b id="ffProQuality">—</b></div>
+  </div>
+ </div>
+</div>
+
 
 <div id="pageAbsensi" class="flex-grow flex flex-col mobile-pad">
   <main class="flex-grow max-w-[1400px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3 md:space-y-4">
@@ -1280,7 +1528,10 @@ async function saveCapturedImage(){
         w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simpan Gambar</title>
         <style>body{margin:0;background:#0f172a;color:#fff;font-family:-apple-system,system-ui;padding:20px;text-align:center;min-height:100vh}.hint{background:#fbbf24;color:#0f172a;padding:14px 18px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.4;margin-bottom:16px}img{max-width:100%;height:auto;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5);margin-bottom:20px}.btn{background:#fff;color:#0f172a;border:none;padding:14px 28px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}</style></head><body>
         <div class="hint">Tekan lama gambar di bawah, lalu pilih <b>"Simpan ke Foto"</b></div>
-        <img src="${dataUrl}"><br><button class="btn" onclick="window.close()">Tutup</button></body></html>`);
+        <img src="${dataUrl}"><br><button class="btn" onclick="window.close()">Tutup</button>
+
+
+<\/body><\/html>`);
         w.document.close();
         toast('info', 'Tekan lama gambar untuk simpan');
         saved = true;
@@ -3705,5 +3956,127 @@ document.addEventListener('keydown',e=>{
 
 document.addEventListener('DOMContentLoaded', init);
 </script>
+<script id="ff-ultimate-js">
+/* FLEXOFLOW ULTIMATE PRODUCTIVITY LAYER — additive, existing attendance engine remains intact */
+(function(){
+ const ACT_KEY='flexoflow_activity_v1', PREF_KEY='flexoflow_preferences_v1';
+ const commands=[
+  {label:'Buka Dashboard Absensi',desc:'Kembali ke jadwal harian dan coverage shift',icon:'fa-calendar-check',run:()=>switchTab('absensi')},
+  {label:'Buka Rekap Pribadi',desc:'Kalender kehadiran, lembur, dan payroll',icon:'fa-calendar-days',run:()=>switchTab('rekap')},
+  {label:'Kelola Master Karyawan',desc:'Tambah, ubah, dan kelola profil karyawan',icon:'fa-users',run:()=>absOpenMaster()},
+  {label:'Audit Kualitas Data',desc:'Cari NIK ganda, shift kosong, dan data tidak konsisten',icon:'fa-clipboard-check',run:()=>ffOpenAudit()},
+  {label:'Cari Karyawan',desc:'Pencarian lintas nama, NIK, task, dan group',icon:'fa-magnifying-glass',run:()=>ffOpenGlobalSearch()},
+  {label:'Unduh Backup JSON',desc:'Simpan salinan lengkap data ke perangkat',icon:'fa-shield-halved',run:()=>ffDownloadBackup()},
+  {label:'Pengaturan Tampilan',desc:'Tema, mode ringkas, dan preferensi',icon:'fa-sliders',run:()=>ffOpenSettings()},
+  {label:'Riwayat Aktivitas',desc:'Lihat aktivitas penggunaan di browser ini',icon:'fa-clock-rotate-left',run:()=>ffShowActivity()}
+ ];
+ const $id=id=>document.getElementById(id);
+ function safeRead(k,def){try{return JSON.parse(localStorage.getItem(k)||'null')??def}catch(e){return def}}
+ function log(label){
+  try{
+   const a=safeRead(ACT_KEY,[]);
+   a.unshift({label:String(label).slice(0,90),at:new Date().toISOString()});
+   localStorage.setItem(ACT_KEY,JSON.stringify(a.slice(0,40)));
+   const n=$id('ffActivityCount'); if(n)n.textContent=a.length+' aktivitas tersimpan pada browser ini.';
+  }catch(e){}
+ }
+ window.ffCloseModal=id=>$id(id)?.classList.remove('open');
+ window.ffOpenCommand=()=>{
+  const m=$id('ffCommandModal'); if(!m)return;
+  m.classList.add('open'); const i=$id('ffCommandInput'); i.value=''; ffRenderCommands(''); setTimeout(()=>i.focus(),30);
+ };
+ window.ffOpenGlobalSearch=()=>{
+  $id('ffSearchModal')?.classList.add('open');
+  const i=$id('ffGlobalSearchInput'); if(i){i.value='';ffSearchEmployees('');setTimeout(()=>i.focus(),30);}
+ };
+ window.ffOpenSettings=()=>{$id('ffSettingsModal')?.classList.add('open');ffRenderPrefs()};
+ window.ffRenderPrefs=()=>{
+  const b=$id('ffCompactToggle'); if(b)b.textContent=document.documentElement.classList.contains('ff-compact')?'Nonaktifkan mode ringkas':'Aktifkan mode ringkas';
+  const n=$id('ffActivityCount'); if(n)n.textContent=safeRead(ACT_KEY,[]).length+' aktivitas tersimpan pada browser ini.';
+ };
+ window.ffRenderCommands=q=>{
+  const box=$id('ffCommandList'); if(!box)return;
+  const query=String(q||'').toLowerCase();
+  const list=commands.filter(c=>(c.label+' '+c.desc).toLowerCase().includes(query));
+  box.innerHTML=list.length?list.map((c,i)=>`<button class="ff-cmd" data-cmd="${commands.indexOf(c)}"><i class="fa-solid ${c.icon}"></i><span>${c.label}<small>${c.desc}</small></span><span class="ml-auto text-slate-400">↵</span></button>`).join(''):'<div class="p-6 text-center text-xs text-slate-500">Tidak ada perintah yang cocok.</div>';
+ };
+ window.ffSearchEmployees=q=>{
+  const box=$id('ffGlobalSearchResults'); if(!box)return;
+  const query=String(q||'').trim().toLowerCase();
+  if(!query){box.innerHTML='<div class="p-5 text-center text-xs text-slate-500">Mulai ketik untuk mencari data master karyawan.</div>';return;}
+  const rows=(Array.isArray(state?.master?.employees)?state.master.employees:[]).filter(e=>[e.nama,e.nik,e.task,e.sub,e.group,e.cat].some(v=>String(v||'').toLowerCase().includes(query))).slice(0,60);
+  box.innerHTML=rows.length?rows.map(e=>`<div class="ff-result"><div class="min-w-0"><b>${esc(e.nama||'Tanpa nama')}</b><small>${esc(e.nik||'Tanpa NIK')} · ${esc(e.task||'Task belum diisi')} · ${esc(e.group||e.sub||'-')}</small></div><button type="button" data-copy-nik="${esc(e.nik||'')}">Salin NIK</button></div>`).join(''):'<div class="p-6 text-center text-xs text-slate-500">Tidak ada karyawan yang cocok.</div>';
+ };
+ window.ffDownloadBackup=()=>{
+  try{
+   const envelope={app:'Flexoflow Smart Center',schemaVersion:1,exportedAt:new Date().toISOString(),data:state};
+   const blob=new Blob([JSON.stringify(envelope,null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=`flexoflow-backup-${todayISO()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+   log('Mengunduh backup data JSON');
+   if(typeof toast==='function')toast('success','Backup JSON berhasil diunduh');
+  }catch(e){if(typeof toast==='function')toast('error','Backup gagal: '+e.message)}
+ };
+ window.ffToggleCompact=()=>{
+  const on=!document.documentElement.classList.contains('ff-compact');
+  document.documentElement.classList.toggle('ff-compact',on);
+  try{localStorage.setItem(PREF_KEY,JSON.stringify({...safeRead(PREF_KEY,{}),compact:on}))}catch(e){}
+  ffRenderPrefs();if(typeof toast==='function')toast('success',on?'Mode ringkas aktif':'Mode ringkas nonaktif');
+ };
+ window.ffShowActivity=()=>{
+  const a=safeRead(ACT_KEY,[]),box=$id('ffActivityList');
+  box.innerHTML=a.length?a.map(x=>`<div class="ff-result"><div><b>${esc(x.label)}</b><small>${new Date(x.at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</small></div></div>`).join(''):'<div class="p-6 text-center text-xs text-slate-500">Belum ada aktivitas tercatat.</div>';
+  $id('ffActivityModal')?.classList.add('open');
+ };
+ function updateOverview(){
+  try{
+   const employees=Array.isArray(state?.master?.employees)?state.master.employees:[];
+   const schedule=state?.schedule&&typeof state.schedule==='object'?state.schedule:{};
+   const dates=Object.keys(schedule).filter(k=>Array.isArray(schedule[k]));
+   const rows=dates.reduce((n,k)=>n+schedule[k].length,0);
+   const audit=typeof ffRunAudit==='function'?ffRunAudit():{errors:0,warnings:0};
+   const score=Math.max(0,100-Math.min(70,audit.errors*12+audit.warnings*3));
+   if($id('ffProEmployees'))$id('ffProEmployees').textContent=employees.length.toLocaleString('id-ID');
+   if($id('ffProDays'))$id('ffProDays').textContent=dates.length.toLocaleString('id-ID');
+   if($id('ffProRows'))$id('ffProRows').textContent=rows.toLocaleString('id-ID');
+   if($id('ffProQuality'))$id('ffProQuality').textContent=score+'/100';
+   if($id('ffProDateLine'))$id('ffProDateLine').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Data tersimpan lokal pada browser ini';
+  }catch(e){console.warn('Flexoflow overview',e)}
+ }
+ document.addEventListener('click',e=>{
+  const cmd=e.target.closest('[data-cmd]');
+  if(cmd){const c=commands[Number(cmd.dataset.cmd)];if(c){ffCloseModal('ffCommandModal');log(c.label);c.run()}return}
+  const copy=e.target.closest('[data-copy-nik]');
+  if(copy){const v=copy.dataset.copyNik||'';if(navigator.clipboard?.writeText){navigator.clipboard.writeText(v).then(()=>toast('success','NIK disalin')).catch(()=>toast('warning','Tidak dapat menyalin otomatis'))}else toast('info','NIK: '+v);return}
+  const btn=e.target.closest('button');
+  if(btn && !btn.closest('.ff-modal') && !btn.closest('#ffUltimateDock') && !btn.hasAttribute('data-cmd')){
+   const label=(btn.innerText||btn.getAttribute('aria-label')||'Aksi').replace(/\s+/g,' ').trim();
+   if(label && label.length<70 && !/^(tutup|batal|close)$/i.test(label)) log(label);
+  }
+ });
+ $id('ffCommandInput')?.addEventListener('input',e=>ffRenderCommands(e.target.value));
+ $id('ffGlobalSearchInput')?.addEventListener('input',e=>ffSearchEmployees(e.target.value));
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();ffOpenCommand()}
+  if(e.key==='Escape'){['ffCommandModal','ffSearchModal','ffSettingsModal','ffActivityModal'].forEach(ffCloseModal)}
+ });
+ document.addEventListener('click',e=>{
+  const target=e.target.closest('#headerActions');
+  if(target && e.target.closest('button')) setTimeout(updateOverview,200);
+ });
+ window.addEventListener('load',()=>{
+  const prefs=safeRead(PREF_KEY,{});
+  if(prefs.compact)document.documentElement.classList.add('ff-compact');
+  updateOverview();ffRenderPrefs();
+  setInterval(updateOverview,60000);
+ });
+})();
+</script>
+<style id="ff-compact-css">
+html.ff-compact #pageAbsensi main>section,html.ff-compact #pageRekap main>section{margin-bottom:.55rem!important}
+html.ff-compact #pageAbsensi main,html.ff-compact #pageRekap main{padding-top:.7rem!important}
+html.ff-compact .rounded-2xl{border-radius:13px}
+html.ff-compact .shadow-sm{box-shadow:0 1px 3px rgba(15,23,42,.07)}
+</style>
 </body>
 </html>
