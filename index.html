@@ -416,6 +416,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @keyframes ffFade{from{opacity:0}to{opacity:1}}@keyframes ffPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @media(max-width:640px){#ffCmdOpen kbd{display:none}.ff-opt span{display:none}}
 @media print{#ffCmd{display:none!important}}
+/* ===== Latar halaman lebih nyata ===== */
+html #bgScene .bg-img{filter:blur(1.2px) saturate(1.3) contrast(1.1) brightness(1.04);animation:ffKen 45s ease-in-out infinite alternate}
+html:not(.dark) #bgScene .bg-ov{background:linear-gradient(180deg,rgba(18,39,90,.26) 0%,rgba(18,39,90,.42) 55%,rgba(10,22,52,.60) 100%)!important}
+html.dark #bgScene .bg-ov{background:linear-gradient(180deg,rgba(5,10,26,.66),rgba(5,10,26,.84))!important}
+#bgScene::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 35%,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 45%,rgba(4,10,30,.45) 100%);pointer-events:none}
+@keyframes ffKen{from{transform:scale(1.05) translate3d(0,0,0)}to{transform:scale(1.13) translate3d(-1.2%,-1%,0)}}
+@media (prefers-reduced-motion:reduce){html #bgScene .bg-img{animation:none}}
 </style>
 
 </head>
@@ -783,7 +790,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
             <div class="p-3 rounded-lg bg-rose-50 border border-rose-100"><p class="text-rose-700 font-semibold">Absen</p><p id="rkStatAbsen" class="text-[18px] font-extrabold text-rose-700 mt-0.5 tabular-nums">0</p></div>
             <div class="p-3 rounded-lg bg-amber-50 border border-amber-100"><p class="text-amber-700 font-semibold">Total OT</p><p class="text-[18px] font-extrabold text-amber-700 mt-0.5 tabular-nums"><span id="rkStatOT">0</span><span class="text-[11px] font-bold text-amber-500 ml-0.5">j</span></p></div>
             <div class="p-3 rounded-lg bg-sky-50 border border-sky-100"><p class="text-sky-700 font-semibold">Beruntun hadir</p><p class="text-[18px] font-extrabold text-sky-700 mt-0.5 tabular-nums"><span id="rkStatStreak">0</span><span class="text-[11px] font-bold text-sky-500 ml-0.5">hari</span></p></div>
-            <div class="p-3 rounded-lg bg-violet-50 border border-violet-100"><p class="text-violet-700 font-semibold">Lembur / hari hadir</p><p class="text-[18px] font-extrabold text-violet-700 mt-0.5 tabular-nums"><span id="rkStatAvgOT">0</span><span class="text-[11px] font-bold text-violet-500 ml-0.5">j</span></p></div>
+            <div class="p-3 rounded-lg bg-violet-50 border border-violet-200"><p class="text-violet-700 font-semibold">Hari lembur</p><p class="text-[18px] font-extrabold text-violet-700 mt-0.5 tabular-nums"><span id="rkStatAvgOT">0</span><span class="text-[11px] font-bold text-violet-500 ml-0.5">hari</span></p></div>
+
+
           </div>
         </section>
 
@@ -844,7 +853,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
 <footer class="border-t border-ink-100 mt-auto py-6 no-print" style="padding-bottom: calc(env(safe-area-inset-bottom) + 76px);">
   <div class="max-w-[1400px] mx-auto px-5 text-center space-y-1.5">
-    <p class="text-[11px] text-ink-400">&copy; <span id="yearNow"></span> <span class="text-ink-600 font-medium">PT Flexofast Solusi Indonesia</span></p>
+    <p class="text-[11px] text-ink-400" style="white-space:nowrap"><span style="font-size:13px;font-weight:700;margin-right:3px">&#169;</span><span id="yearNow">2026</span> <span class="text-ink-600 font-medium">PT Flexofast Solusi Indonesia</span></p>
     <p class="text-[10.5px] text-ink-600">Rekap ini dibuat oleh <span class="font-semibold text-ink-600">@tyowhydi</span></p>
   </div>
 </footer>
@@ -3169,7 +3178,7 @@ function rkUpdateStats(){
   if ($('rkSlipEfektif')) $('rkSlipEfektif').textContent = total;
   const sk = rkStreak(year, month, m);
   if ($('rkStatStreak')) $('rkStatStreak').textContent = sk.best;
-  if ($('rkStatAvgOT')) $('rkStatAvgOT').textContent = hadir ? round1(ot / hadir) : 0;
+  if ($('rkStatAvgOT')) { let n = 0; for (let d = 1; d <= new Date(year, month + 1, 0).getDate(); d++){ if (rkInPeriod(d) && (Number((m.days[d] || {}).ot) || 0) > 0) n++; } $('rkStatAvgOT').textContent = n; }
   rkRenderPay();
 }
 
@@ -3593,7 +3602,7 @@ function init(){
   try { const dm = localStorage.getItem('display_mode'); if (dm === 'long' || dm === 'short') displayMode = dm; } catch(e){}
   load(); seedInitial();
   ffSetSaveState('saved', 'Data tersimpan');
-  $('yearNow').textContent = new Date().getFullYear();
+  if ($('yearNow')) $('yearNow').textContent = '2026';
   $('absDateInput').value = todayISO();
   fillDatalists();
   absBindTable();
@@ -3795,7 +3804,6 @@ function buildReportHTML(){
   const legend = `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 22px;margin-top:16px;">${segs.map(x => `<div style="display:flex;align-items:center;gap:7px;"><div style="width:8px;height:8px;border-radius:50%;background:${x[1]};"></div><div style="font-size:11px;color:#55627c;">${x[0]}</div><div style="margin-left:auto;font-size:12px;font-weight:800;color:${NAVY};">${x[2]}</div></div>`).join('')}</div>`;
   const row = (l, v) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f6;"><div style="font-size:11.5px;color:#55627c;">${l}</div><div style="font-size:13px;font-weight:800;color:${NAVY};">${v}</div></div>`;
   const insight = row('Streak hadir terbaik', streak.best + ' hari')
-    + row('Rata-rata lembur / hari hadir', (hadir ? round1(ot / hadir) : 0) + ' jam')
     + row('Lembur tertinggi', peak ? `${peak.d} ${MONTH_NAMES[month].slice(0,3)} · ${round1(peak.o)} jam` : '—')
     + row('Hari belum diisi', cnt.kosong + ' hari');
   let notes = '';
@@ -3847,7 +3855,7 @@ function buildReportHTML(){
       <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:8px;">${dayHead}</div>
       <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;">${cells}</div>
       ${notes ? `<div style="margin-top:28px;border:1.5px solid ${LINE};border-radius:16px;padding:14px 20px 6px;"><div style="font-size:11px;font-weight:800;color:${NAVY};text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px;">Catatan</div>${notes}</div>` : ''}
-      ${rptFooter(`Dibuat otomatis · ${new Date().toLocaleString('id-ID')}`)}
+      <div style="margin-top:26px;padding-top:14px;border-top:1px solid #e1e7f0;display:flex;justify-content:space-between;align-items:flex-end;font-size:10.5px;color:#8a95ab;line-height:1.6;"><div><div style="font-weight:700;color:#55627c;">© 2026 PT Flexofast Solusi Indonesia</div><div>Rekap ini dibuat oleh @tyowhydi</div></div><div>Dibuat otomatis · ${new Date().toLocaleString('id-ID')}</div></div>
     </div>
     ${rptBottomBar}
   </div>`;
