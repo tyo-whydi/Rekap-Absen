@@ -386,6 +386,38 @@ tailwind.config = { theme: { extend: {
 @media print{#ffUpgradeDock,#ffAuditModal{display:none!important}}
 </style>
 
+<style id="ffPremiumCss">
+/* ===== Premium polish (warna & tema tetap) ===== */
+:root{--ff-ease:cubic-bezier(.22,1,.36,1)}
+button,a,.emp-card,.tab-btn,select,input{transition:transform .18s var(--ff-ease),box-shadow .2s var(--ff-ease),background-color .18s,border-color .18s,color .15s}
+button:not(:disabled):active{transform:scale(.965)}
+html:not(.dark) header{backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 rgba(18,39,90,.06),0 10px 30px -18px rgba(18,39,90,.35)}
+html:not(.dark) main section,html:not(.dark) .rounded-2xl,html:not(.dark) .rounded-xl{box-shadow:0 1px 2px rgba(18,39,90,.04),0 8px 24px -14px rgba(18,39,90,.22)}
+html:not(.dark) main section:hover{box-shadow:0 1px 2px rgba(18,39,90,.05),0 16px 38px -18px rgba(18,39,90,.32)}
+.emp-card{border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.emp-card:hover{box-shadow:0 10px 22px -10px rgba(28,61,125,.38);transform:translateY(-2px)}
+.tab-btn.active::after{height:3px;box-shadow:0 0 12px rgba(250,100,1,.55)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #fa6401;outline-offset:2px;border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(#cbd5e1,#aab6c8);border-radius:8px}
+#reportModal>div:last-child>div,#masterModal>div:last-child>div{box-shadow:0 30px 90px -20px rgba(8,18,48,.6)}
+#ffCmdOpen{border:1px solid rgba(148,163,184,.35);border-radius:999px;padding:10px 14px;background:rgba(255,255,255,.94);color:#12275a;font:800 11px Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(15,23,42,.12);cursor:pointer;backdrop-filter:blur(12px)}
+#ffCmdOpen kbd{background:#eef2f7;border-radius:6px;padding:1px 6px;margin-left:6px;font:700 10px Inter,sans-serif;color:#475569}
+#ffCmd{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:12vh 14px 0;background:rgba(15,23,42,.5);backdrop-filter:blur(6px)}
+#ffCmd.open{display:flex;animation:ffFade .18s ease}
+#ffCmdBox{width:min(560px,100%);background:#fff;border-radius:20px;box-shadow:0 30px 90px rgba(0,0,0,.35);overflow:hidden;animation:ffPop .26s var(--ff-ease)}
+#ffCmdIn{width:100%;border:0;border-bottom:1px solid #e2e8f0;padding:17px 20px;font:600 15px Inter,sans-serif;outline:none;color:#12275a}
+#ffCmdList{max-height:50vh;overflow:auto;padding:8px}
+.ff-cmd-i{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;cursor:pointer;font:600 13px Inter,sans-serif;color:#334155}
+.ff-cmd-i i{width:30px;height:30px;border-radius:10px;background:#eef2f9;color:#1c3d7d;display:flex;align-items:center;justify-content:center;font-size:12px}
+.ff-cmd-i small{margin-left:auto;color:#94a3b8;font-weight:700;font-size:10px}
+.ff-cmd-i.on{background:#12275a;color:#fff}.ff-cmd-i.on i{background:rgba(255,255,255,.15);color:#fff}.ff-cmd-i.on small{color:#b9c6e8}
+.ff-opt{height:40px;padding:0 12px;border-radius:10px;border:1px solid #d9e0ec;background:#fff;color:#475569;font:700 11px Inter,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer}
+.ff-opt.on{background:#fff4ec;border-color:#fa6401;color:#c2410c}
+@keyframes ffFade{from{opacity:0}to{opacity:1}}@keyframes ffPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:640px){#ffCmdOpen kbd{display:none}.ff-opt span{display:none}}
+@media print{#ffCmd{display:none!important}}
+</style>
+
 </head>
 
 <body class="text-ink-800 min-h-screen flex flex-col">
@@ -3705,5 +3737,175 @@ document.addEventListener('keydown',e=>{
 
 document.addEventListener('DOMContentLoaded', init);
 </script>
+<script id="ffUpgrade2">
+/* ===== Upgrade 2: laporan baru, opsi laporan, command palette ===== */
+const ffRO = { sign:true };
+try{ Object.assign(ffRO, JSON.parse(localStorage.getItem('ff_report_opts')||'{}')); }catch(e){}
+const ffRp = n => 'Rp ' + Math.round(Number(n)||0).toLocaleString('id-ID');
+function ffRptToggle(k){
+  ffRO[k] = !ffRO[k];
+  try{ localStorage.setItem('ff_report_opts', JSON.stringify(ffRO)); }catch(e){}
+  ffRptSyncOpts();
+  const pv = $('reportPreview'); if (pv){ pv.innerHTML = buildReportHTML(); fitReportPreview(); }
+}
+function ffRptSyncOpts(){
+  document.querySelectorAll('[data-ffopt]').forEach(b => b.classList.toggle('on', !!ffRO[b.dataset.ffopt]));
+}
+
+function buildReportHTML(){
+  const { year, month } = state.rekapCurrent;
+  const dim = new Date(year, month + 1, 0).getDate();
+  const m = rkMonthData(), p = state.rekapProfile;
+  const period = state.payrollPeriod || 'bulanan';
+  const periodLabel = period === 'p1' ? 'Periode 1–15' : period === 'p2' ? 'Periode 16–Akhir' : 'Satu Bulan Penuh';
+  let offset = new Date(year, month, 1).getDay() - 1; if (offset < 0) offset = 6;
+  const cnt = { Masuk:0, Off:0, Cuti:0, Sakit:0, Absen:0, kosong:0 };
+  let ot = 0, total = 0, otDays = 0, peak = null;
+  for (let d = 1; d <= dim; d++){
+    if (!rkInPeriod(d)) continue;
+    total++;
+    const dd = m.days[d] || {}, st = dd.status || '';
+    if (cnt[st] !== undefined) cnt[st]++; else cnt.kosong++;
+    const o = Number(dd.ot) || 0; ot += o;
+    if (o > 0){ otDays++; if (!peak || o > peak.o) peak = { d, o }; }
+  }
+  const hadir = cnt.Masuk, pct = total ? Math.round(hadir / total * 100) : 0;
+  const streak = rkStreak(year, month, m);
+  const LOGO = document.querySelector('.brand-logo')?.src || '';
+  const NAVY = '#12275a', LINE = '#e1e7f0';
+  const ST = {
+    Masuk:{ c:'#0f7a55', bg:'#f3faf7', bd:'#cfeadf' }, Off:{ c:'#8793a3', bg:'#f8fafc', bd:'#e6ebf2' },
+    Absen:{ c:'#b42318', bg:'#fef4f4', bd:'#f6d2d2' }, Cuti:{ c:'#6a4fc4', bg:'#f6f4fe', bd:'#e1dbf7' },
+    Sakit:{ c:'#c2561b', bg:'#fff6f0', bd:'#f6dcc9' }
+  };
+  let cells = '';
+  for (let i = 0; i < offset; i++) cells += '<div style="min-height:80px;"></div>';
+  for (let d = 1; d <= dim; d++){
+    const dow = new Date(year, month, d).getDay(), inP = rkInPeriod(d), dd = m.days[d] || {}, st = dd.status || '';
+    const o = Number(dd.ot) || 0, red = dow === 0 || !!dd.holiday, s = inP && ST[st];
+    cells += `<div style="position:relative;border-radius:12px;border:1.5px solid ${s ? s.bd : '#edf0f5'};border-left:4px solid ${s ? s.c : '#edf0f5'};background:${s ? s.bg : '#fff'};padding:9px 10px;min-height:80px;opacity:${inP ? 1 : .3};">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;"><div style="font-size:18px;font-weight:800;color:${red ? '#dc2626' : NAVY};">${d}</div>${dd.holiday && inP ? '<div style="font-size:8.5px;font-weight:800;color:#dc2626;letter-spacing:.06em;">LIBUR</div>' : ''}</div>
+      <div style="font-size:11px;font-weight:700;color:${s ? s.c : '#a3adba'};margin-top:7px;">${esc(st || '—')}</div>
+      ${o > 0 ? `<div style="font-size:10px;font-weight:700;color:#d9560a;margin-top:3px;">Lembur ${round1(o)} jam</div>` : ''}
+    </div>`;
+  }
+  const kc = (l, v, u, vc) => `<div style="position:relative;background:#fff;border:1.5px solid ${LINE};border-radius:16px;padding:18px 18px 15px;box-shadow:0 8px 22px -16px rgba(18,39,90,.45);"><div style="width:26px;height:4px;border-radius:4px;background:${vc};margin-bottom:11px;"></div><div style="font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#6b7893;">${l}</div><div style="font-size:30px;font-weight:800;color:${vc};margin-top:7px;line-height:1;">${v}<span style="font-size:11px;font-weight:600;color:#8a95ab;margin-left:5px;">${u}</span></div></div>`;
+  const segs = [['Hadir','#2f9e75',cnt.Masuk],['Off','#c3cbd8',cnt.Off],['Cuti','#9b87e0',cnt.Cuti],['Sakit','#e59a6b',cnt.Sakit],['Absen','#d4574d',cnt.Absen],['Belum diisi','#e9edf3',cnt.kosong]];
+  const bar = `<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eef1f6;">${segs.filter(x => x[2] > 0).map(x => `<div style="width:${(x[2] / Math.max(1, total) * 100).toFixed(2)}%;background:${x[1]};"></div>`).join('')}</div>`;
+  const legend = `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 22px;margin-top:16px;">${segs.map(x => `<div style="display:flex;align-items:center;gap:7px;"><div style="width:8px;height:8px;border-radius:50%;background:${x[1]};"></div><div style="font-size:11px;color:#55627c;">${x[0]}</div><div style="margin-left:auto;font-size:12px;font-weight:800;color:${NAVY};">${x[2]}</div></div>`).join('')}</div>`;
+  const row = (l, v) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f6;"><div style="font-size:11.5px;color:#55627c;">${l}</div><div style="font-size:13px;font-weight:800;color:${NAVY};">${v}</div></div>`;
+  const insight = row('Streak hadir terbaik', streak.best + ' hari')
+    + row('Rata-rata lembur / hari hadir', (hadir ? round1(ot / hadir) : 0) + ' jam')
+    + row('Lembur tertinggi', peak ? `${peak.d} ${MONTH_NAMES[month].slice(0,3)} · ${round1(peak.o)} jam` : '—')
+    + row('Hari belum diisi', cnt.kosong + ' hari');
+  let notes = '';
+  for (let d = 1; d <= dim; d++){
+    if (!rkInPeriod(d)) continue;
+    const dd = m.days[d] || {}; if (!dd.note) continue;
+    notes += `<div style="display:flex;gap:14px;padding:9px 0;border-bottom:1px solid #eef1f6;"><div style="font-size:11.5px;font-weight:800;color:${NAVY};min-width:62px;">${d} ${MONTH_NAMES[month].slice(0, 3)}</div><div style="font-size:11.5px;color:#55627c;flex:1;line-height:1.5;">${esc(dd.note)}</div></div>`;
+  }
+  const dayHead = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].map((t,i) => `<div style="font-size:10px;font-weight:700;color:${i === 6 ? '#dc2626' : '#8a95ab'};text-transform:uppercase;letter-spacing:.09em;padding-left:12px;">${t}</div>`).join('');
+  return `<div style="font-family:Inter,system-ui,sans-serif;background:#fff;width:1100px;">
+    <div style="position:relative;overflow:hidden;background:linear-gradient(125deg,#0a1634 0%,#12275a 55%,#1b3a7a 100%);padding:38px 46px 96px;">
+      <div style="position:absolute;right:-120px;top:-170px;width:460px;height:460px;border-radius:50%;border:1.5px solid rgba(255,255,255,.08);"></div>
+      <div style="position:absolute;right:-60px;top:-110px;width:340px;height:340px;border-radius:50%;border:1.5px solid rgba(255,255,255,.08);"></div>
+      <div style="position:absolute;left:0;bottom:0;width:100%;height:3px;background:linear-gradient(90deg,#fa6401,rgba(250,100,1,0) 70%);"></div>
+      <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end;">
+        <div style="display:flex;align-items:stretch;gap:22px;">
+          <div style="width:4px;border-radius:4px;background:#fa6401;"></div>
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              ${LOGO ? `<div style="background:#fff;border-radius:10px;padding:6px 12px;"><img src="${LOGO}" style="height:26px;width:auto;display:block;"></div>` : ''}
+              <div style="font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9fb0d8;">${esc(p.company || 'PT Flexofast Solusi Indonesia')}</div>
+            </div>
+            <div style="font-size:38px;font-weight:800;color:#fff;margin-top:16px;letter-spacing:-.025em;line-height:1.05;">Laporan Kehadiran</div>
+            <div style="font-size:14px;color:#c6d2f0;margin-top:8px;font-weight:500;">${MONTH_NAMES[month]} ${year}<span style="margin:0 10px;color:#fa6401;">●</span>${periodLabel}</div>
+          </div>
+        </div>
+        <div style="text-align:right;padding-left:28px;border-left:1px solid rgba(255,255,255,.18);">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9fb0d8;">Karyawan</div>
+          <div style="font-size:19px;font-weight:800;color:#fff;margin-top:5px;">${esc(p.name)}</div>
+          <div style="font-size:12px;color:#c6d2f0;margin-top:4px;">NIP ${esc(p.nip)}</div>
+          <div style="font-size:12px;font-weight:700;color:#ffa45c;margin-top:2px;">${esc(p.position)}</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 46px 34px;">
+      <div style="display:grid;grid-template-columns:270px 1fr 1fr 1fr 1fr 1fr;gap:12px;margin-top:-58px;margin-bottom:24px;">
+        ${rptRingCard(pct, 'Kehadiran', `${hadir} / ${total}`, 'hari kerja')}
+        ${kc('Hadir', hadir, 'hari', NAVY)}
+        ${kc('Off', cnt.Off, 'hari', '#5f6f8f')}
+        ${kc('Absen', cnt.Absen, 'hari', cnt.Absen ? '#c0392b' : NAVY)}
+        ${kc('Cuti/Sakit', cnt.Cuti + cnt.Sakit, 'hari', NAVY)}
+        ${kc('Lembur', round1(ot), 'jam', '#fa6401')}
+      </div>
+      <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:28px;">
+        ${rptPanel('Komposisi status', `${total} hari`, bar + legend)}
+        ${rptPanel('Ringkasan', `${otDays} hari lembur`, insight)}
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><div style="font-size:15px;font-weight:800;color:${NAVY};">Kalender Kehadiran</div><div style="flex:1;height:1px;background:${LINE};"></div></div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:8px;">${dayHead}</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;">${cells}</div>
+      ${notes ? `<div style="margin-top:28px;border:1.5px solid ${LINE};border-radius:16px;padding:14px 20px 6px;"><div style="font-size:11px;font-weight:800;color:${NAVY};text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px;">Catatan</div>${notes}</div>` : ''}
+      ${rptFooter(`Dibuat otomatis · ${new Date().toLocaleString('id-ID')}`)}
+    </div>
+    ${rptBottomBar}
+  </div>`;
+}
+
+/* Tombol opsi di modal laporan + command palette */
+(function(){
+  const dl = document.getElementById('btnDownload');
+  if (dl){
+    const mk = (k, ic, t) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ff-opt'; b.dataset.ffopt = k; b.innerHTML = `<i class="fa-solid ${ic}"></i><span>${t}</span>`; b.onclick = () => ffRptToggle(k); return b; };
+    
+    ffRptSyncOpts();
+  }
+  const cmds = [
+    ['fa-calendar-day','Ke hari ini (Absensi)','T',()=>{switchTab('absensi');absToday();}],
+    ['fa-chevron-left','Hari sebelumnya','←',()=>absShiftDay(-1)],
+    ['fa-chevron-right','Hari berikutnya','→',()=>absShiftDay(1)],
+    ['fa-table-list','Buka tab Absensi','',()=>switchTab('absensi')],
+    ['fa-chart-pie','Buka tab Rekap Pribadi','',()=>switchTab('rekap')],
+    ['fa-image','Buka preview laporan','',()=>{switchTab('rekap');rkOpenReport();}],
+    ['fa-users-gear','Kelola master karyawan','',()=>absOpenMaster()],
+    ['fa-file-excel','Ekspor absensi ke Excel','',()=>absExportXLSX()],
+    ['fa-file-excel','Ekspor rekap pribadi ke Excel','',()=>rkExportXLSX()],
+    ['fa-brands fa-whatsapp','Salin jadwal untuk WhatsApp','',()=>absCopyWA()],
+    ['fa-camera','Foto jadwal harian','',()=>absCapture()],
+    ['fa-shield-halved','Audit kualitas data','Ctrl+Shift+Q',()=>ffOpenAudit()],
+    ['fa-cloud-arrow-down','Cadangkan data (backup)','',()=>backupData()],
+    ['fa-font','Ganti mode nama singkat/panjang','',()=>toggleDisplayMode()],
+    ['fa-circle-half-stroke','Ganti tema terang/gelap','',()=>toggleTheme()]
+  ];
+  const wrap = document.createElement('div');
+  wrap.id = 'ffCmd';
+  wrap.innerHTML = '<div id="ffCmdBox"><input id="ffCmdIn" placeholder="Ketik perintah… (mis. laporan, backup, excel)" autocomplete="off"><div id="ffCmdList"></div></div>';
+  document.body.appendChild(wrap);
+  const inp = wrap.querySelector('#ffCmdIn'), list = wrap.querySelector('#ffCmdList');
+  let cur = [], idx = 0;
+  const draw = () => {
+    const q = inp.value.trim().toLowerCase();
+    cur = cmds.filter(c => c[1].toLowerCase().includes(q)); idx = Math.min(idx, Math.max(0, cur.length - 1));
+    list.innerHTML = cur.length ? cur.map((c,i) => `<div class="ff-cmd-i ${i === idx ? 'on' : ''}" data-i="${i}"><i class="fa-solid ${c[0]}"></i>${c[1]}<small>${c[2]}</small></div>`).join('') : '<div style="padding:18px;text-align:center;color:#94a3b8;font-size:12px;">Tidak ada perintah yang cocok</div>';
+  };
+  const close = () => wrap.classList.remove('open');
+  const open = () => { wrap.classList.add('open'); inp.value = ''; idx = 0; draw(); setTimeout(() => inp.focus(), 30); };
+  const run = i => { const c = cur[i]; if (!c) return; close(); setTimeout(c[3], 60); };
+  inp.addEventListener('input', () => { idx = 0; draw(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); idx = Math.min(cur.length - 1, idx + 1); draw(); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); idx = Math.max(0, idx - 1); draw(); }
+    else if (e.key === 'Enter'){ e.preventDefault(); run(idx); }
+    else if (e.key === 'Escape') close();
+  });
+  list.addEventListener('click', e => { const el = e.target.closest('.ff-cmd-i'); if (el) run(+el.dataset.i); });
+  wrap.addEventListener('mousedown', e => { if (e.target === wrap) close(); });
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); wrap.classList.contains('open') ? close() : open(); } });
+  const dock = document.getElementById('ffUpgradeDock');
+  if (dock){ const b = document.createElement('button'); b.id = 'ffCmdOpen'; b.innerHTML = '<i class="fa-solid fa-bolt"></i> Perintah<kbd>Ctrl K</kbd>'; b.onclick = open; dock.prepend(b); }
+})();
+</script>
+
 </body>
 </html>
