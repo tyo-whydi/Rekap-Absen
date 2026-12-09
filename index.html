@@ -424,6 +424,23 @@ html.ff-locked #bgScene .bg-ov{background:linear-gradient(180deg,rgba(18,39,90,.
 #ffLoginCard .lg-foot{text-align:center;font-size:10.5px;color:#94a3b8;margin-top:18px;line-height:1.6}
 #ffLoginCard .lg-foot b{color:#64748b;font-weight:700}
 #ffLogout{border:1px solid rgba(148,163,184,.35);border-radius:999px;padding:10px 14px;background:rgba(255,255,255,.94);color:#b42318;font:800 11px Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(15,23,42,.12);cursor:pointer;backdrop-filter:blur(12px)}
+#ffFab{display:none;position:relative;width:50px;height:50px;border-radius:50%;border:0;background:linear-gradient(135deg,#12275a,#1c3d7d);color:#fff;font-size:18px;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 14px 30px -10px rgba(18,39,90,.75)}
+#ffFab::after{content:"";position:absolute;top:1px;right:1px;width:12px;height:12px;border-radius:50%;background:#10b981;border:2px solid #fff}
+#ffSaveState[data-state="saving"]~#ffFab::after{background:#f59e0b}
+#ffSaveState[data-state="error"]~#ffFab::after{background:#ef4444}
+@keyframes ffUp{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@media(max-width:767px){
+  #ffUpgradeDock{left:auto!important;right:12px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:8px}
+  #ffUpgradeDock>*:not(#ffFab){display:none!important}
+  #ffUpgradeDock.open>*:not(#ffFab){display:flex!important;animation:ffUp .24s cubic-bezier(.22,1,.36,1) both}
+  #ffUpgradeDock.open>#ffSaveState{margin:0!important}
+  #ffUpgradeDock.open>button{align-items:center;gap:8px;font-size:12px!important;padding:11px 16px!important}
+  #ffFab{display:flex}
+  #ffLoginCard{padding:26px 22px 20px;border-radius:24px}
+  .lg-field input{font-size:16px;height:50px}
+  #ffLoginErr{min-height:0}#ffLoginErr:empty{display:none}
+  #ffLogin{align-items:center;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom))}
+}
 #ffLoginCard,#ffLoginCard *{box-sizing:border-box}
 #ffLoginCard label.lg-row{text-transform:none;letter-spacing:0;font-weight:600;font-size:12px;color:#64748b;display:flex}
 @media print{#ffLogin,#ffLogout{display:none!important}}
@@ -4120,6 +4137,12 @@ document.addEventListener('DOMContentLoaded', () => {
     b.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> Keluar';
     b.title = 'Keluar dari akun'; b.onclick = () => { if (confirm('Keluar dari Flexoflow?')) ffLogout(); };
     dock.append(b);
+    const fab = document.createElement('button'); fab.id = 'ffFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Menu cepat');
+    const sync = () => { fab.innerHTML = dock.classList.contains('open') ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bolt"></i>'; };
+    fab.onclick = e => { e.stopPropagation(); dock.classList.toggle('open'); sync(); };
+    dock.addEventListener('click', e => { if (e.target.closest('#ffUpgradeDock > button:not(#ffFab)')) setTimeout(() => { dock.classList.remove('open'); sync(); }, 50); });
+    document.addEventListener('click', e => { if (dock.classList.contains('open') && !dock.contains(e.target)){ dock.classList.remove('open'); sync(); } });
+    dock.append(fab); sync();
   }
 })();
 </script>
