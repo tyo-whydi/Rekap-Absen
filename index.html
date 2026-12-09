@@ -443,6 +443,50 @@ html.ff-locked #bgScene .bg-ov{background:linear-gradient(180deg,rgba(18,39,90,.
 }
 #ffLoginCard,#ffLoginCard *{box-sizing:border-box}
 #ffLoginCard label.lg-row{text-transform:none;letter-spacing:0;font-weight:600;font-size:12px;color:#64748b;display:flex}
+/* ===== Glass: lebih transparan & cantik ===== */
+#ffLogin::before,#ffLogin::after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(18px)}
+#ffLogin::before{width:380px;height:380px;left:calc(50% - 330px);top:6%;background:radial-gradient(circle,rgba(250,100,1,.42),rgba(250,100,1,0) 68%)}
+#ffLogin::after{width:420px;height:420px;right:calc(50% - 360px);bottom:2%;background:radial-gradient(circle,rgba(70,120,255,.42),rgba(70,120,255,0) 68%)}
+html #ffLoginCard{position:relative;z-index:1;background:linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,.10));border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.12),0 36px 90px -20px rgba(4,10,34,.6)}
+html #ffLoginCard .lg-logo{margin-bottom:18px}
+html #ffLoginCard .lg-logo img{background:rgba(255,255,255,.93);padding:9px 16px;border-radius:14px;height:54px;box-shadow:0 10px 24px -12px rgba(4,10,34,.6)}
+html #ffLoginCard h2{color:#fff;text-shadow:0 2px 14px rgba(4,10,34,.45)}
+html #ffLoginCard .lg-sub{color:rgba(255,255,255,.86);text-shadow:0 1px 8px rgba(4,10,34,.4)}
+html #ffLoginCard label{color:rgba(255,255,255,.92);text-shadow:0 1px 6px rgba(4,10,34,.45)}
+html #ffLoginCard label.lg-row{color:rgba(255,255,255,.9)}
+html .lg-field i{color:#5b6b88}
+html .lg-field input{background:rgba(255,255,255,.66);border:1.5px solid rgba(255,255,255,.75);color:#12275a;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html .lg-field input::placeholder{color:#6b7a96}
+html .lg-field input:focus{background:rgba(255,255,255,.9);border-color:#fa6401;box-shadow:0 0 0 4px rgba(250,100,1,.28)}
+html #ffLoginErr{color:#ffd3da;text-shadow:0 1px 8px rgba(120,0,20,.6)}
+html #ffLoginBtn{background:linear-gradient(135deg,#ff8a3d,#fa6401 55%,#e25200);box-shadow:0 16px 34px -14px rgba(250,100,1,.95),inset 0 1px 0 rgba(255,255,255,.45)}
+html #ffLoginBtn i{color:#fff}
+html #ffLoginCard .lg-foot{color:rgba(255,255,255,.7)}
+html #ffLoginCard .lg-foot b{color:rgba(255,255,255,.92)}
+html #ffSaveState,html #ffLogout,html #ffCmdOpen{background:rgba(255,255,255,.58)!important;border:1px solid rgba(255,255,255,.7)!important;backdrop-filter:blur(16px) saturate(1.5)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5)!important}
+html #ffAuditOpen,html #ffFab{background:rgba(18,39,90,.74)!important;border:1px solid rgba(255,255,255,.28)!important;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
+html:not(.dark) .bottom-nav{background:rgba(255,255,255,.46)!important;backdrop-filter:blur(22px) saturate(1.6)!important;-webkit-backdrop-filter:blur(22px) saturate(1.6)!important;border-top:1px solid rgba(255,255,255,.65)!important;box-shadow:0 -10px 30px -14px rgba(18,39,90,.35)}
+/* ===== Menu & semua fitur: kaca lebih transparan ===== */
+html:not(.dark):not(.ff-locked) #bgScene .bg-ov{background:linear-gradient(180deg,rgba(18,39,90,.30),rgba(18,39,90,.48))!important}
+html:not(.dark) body .bg-white:not(#reportPreview):not(#reportPreview *),
+html:not(.dark) body .emp-card,html:not(.dark) body .att-card,html:not(.dark) body .cal-day,html:not(.dark) body .status-pill{
+  background-color:rgba(255,255,255,.30)!important;border-color:rgba(255,255,255,.62)!important;
+  backdrop-filter:blur(22px) saturate(1.7) brightness(1.14);-webkit-backdrop-filter:blur(22px) saturate(1.7) brightness(1.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 32px -20px rgba(6,14,40,.65)}
+html:not(.dark) body .cal-day.is-weekend{background-color:rgba(255,255,255,.18)!important}
+html:not(.dark) body .emp-card.added{background-color:rgba(167,243,208,.5)!important}
+html:not(.dark) body .att-card.is-off,html:not(.dark) body tr.row-off,html:not(.dark) body .cal-day.is-holiday{background-color:rgba(254,202,202,.5)!important}
+html:not(.dark) body header.sticky{background:rgba(255,255,255,.34)!important;backdrop-filter:blur(26px) saturate(1.7) brightness(1.12)!important;-webkit-backdrop-filter:blur(26px) saturate(1.7) brightness(1.12)!important;border-bottom:1px solid rgba(255,255,255,.55);box-shadow:0 10px 30px -18px rgba(6,14,40,.6)}
+html:not(.dark) body .bottom-nav{background:rgba(255,255,255,.34)!important}
+html:not(.dark) body .bg-ink-50,html:not(.dark) body .bg-ink-50\/40,html:not(.dark) body .bg-ink-50\/60,html:not(.dark) body .bg-ink-50\/70,html:not(.dark) body .bg-slate-50{background-color:rgba(255,255,255,.14)!important}
+html:not(.dark) body .mc,html:not(.dark) body .wk,html:not(.dark) body .abs-chip{background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html:not(.dark) body .mc.empty{background:rgba(255,255,255,.12)}
+html:not(.dark) body .wk:hover{background:rgba(255,255,255,.5)}
+html:not(.dark) body .wk.sel,html:not(.dark) body .abs-chip.on{background:#12275a}
+html:not(.dark) body input:not(.cell-input):not([type=checkbox]):not([type=radio]):not(.lg-field input),html:not(.dark) body select,html:not(.dark) body textarea{background-color:rgba(255,255,255,.42)}
+html:not(.dark) body .fixed.inset-0 .bg-white:not(#reportPreview):not(#reportPreview *){background-color:rgba(255,255,255,.80)!important;backdrop-filter:blur(30px) saturate(1.6)!important;-webkit-backdrop-filter:blur(30px) saturate(1.6)!important}
+html:not(.dark) body .menu-pop{background-color:rgba(255,255,255,.84)!important;backdrop-filter:blur(26px) saturate(1.6)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6)!important}
+html:not(.dark) body th,html:not(.dark) body .text-ink-400,html:not(.dark) body .text-ink-500{text-shadow:0 0 1px rgba(255,255,255,.35)}
 @media print{#ffLogin,#ffLogout{display:none!important}}
 </style>
 <style id="ffPremiumCss">
@@ -4135,12 +4179,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (dock){
     const b = document.createElement('button'); b.id = 'ffLogout'; b.type = 'button';
     b.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> Keluar';
-    b.title = 'Keluar dari akun'; b.onclick = () => { if (confirm('Keluar dari Flexoflow?')) ffLogout(); };
+    b.title = 'Keluar dari akun';
+    const orig = b.innerHTML; let armed = false, timer = null;
+    b.onclick = () => {
+      if (armed){ clearTimeout(timer); armed = false; b.innerHTML = orig; dock.classList.remove('open'); ffLogout(); return; }
+      armed = true; b.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Ketuk lagi untuk keluar';
+      timer = setTimeout(() => { armed = false; b.innerHTML = orig; }, 3500);
+    };
     dock.append(b);
     const fab = document.createElement('button'); fab.id = 'ffFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Menu cepat');
     const sync = () => { fab.innerHTML = dock.classList.contains('open') ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bolt"></i>'; };
     fab.onclick = e => { e.stopPropagation(); dock.classList.toggle('open'); sync(); };
-    dock.addEventListener('click', e => { if (e.target.closest('#ffUpgradeDock > button:not(#ffFab)')) setTimeout(() => { dock.classList.remove('open'); sync(); }, 50); });
+    dock.addEventListener('click', e => { if (e.target.closest('#ffUpgradeDock > button:not(#ffFab):not(#ffLogout)')) setTimeout(() => { dock.classList.remove('open'); sync(); }, 50); });
     document.addEventListener('click', e => { if (dock.classList.contains('open') && !dock.contains(e.target)){ dock.classList.remove('open'); sync(); } });
     dock.append(fab); sync();
   }
