@@ -395,6 +395,39 @@ tailwind.config = { theme: { extend: {
 @media print{#ffUpgradeDock,#ffAuditModal{display:none!important}}
 </style>
 
+<script id="ffLockEarly">try{if(!(localStorage.getItem('ff_login')||sessionStorage.getItem('ff_login')))document.documentElement.classList.add('ff-locked')}catch(e){}</script>
+<style id="ffLoginCss">
+#ffLogin{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+html.ff-locked #ffLogin{display:flex}
+html.ff-locked,html.ff-locked body{overflow:hidden!important;height:100%}
+html.ff-locked body>*:not(#bgScene):not(#ffLogin):not(script):not(style){visibility:hidden!important;pointer-events:none!important}
+html.ff-locked #bgScene .bg-ov{background:linear-gradient(180deg,rgba(18,39,90,.28),rgba(18,39,90,.55))!important}
+#ffLogin.leaving{animation:ffLeave .45s ease forwards}
+@keyframes ffLeave{to{opacity:0;transform:scale(1.03);filter:blur(6px)}}
+#ffLoginCard{width:min(400px,100%);background:rgba(255,255,255,.86);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid rgba(255,255,255,.75);border-radius:26px;padding:30px 28px 24px;box-shadow:0 40px 100px -24px rgba(6,14,40,.65);animation:ffPop .55s cubic-bezier(.22,1,.36,1);font-family:Inter,system-ui,sans-serif}
+#ffLoginCard .lg-logo{display:flex;justify-content:center;margin-bottom:16px}
+#ffLoginCard .lg-logo img{height:40px;width:auto}
+#ffLoginCard h2{margin:0;text-align:center;font-size:23px;font-weight:800;color:#12275a;letter-spacing:-.02em}
+#ffLoginCard .lg-sub{text-align:center;font-size:12.5px;color:#64748b;margin:6px 0 22px}
+#ffLoginCard label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#475569;margin:0 0 6px 2px}
+.lg-field{position:relative;margin-bottom:15px}
+.lg-field i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:14px;pointer-events:none}
+.lg-field input{width:100%;height:48px;padding:0 14px 0 40px;border-radius:14px;border:1.5px solid #d9e0ec;background:#fff;font:600 14.5px Inter,system-ui,sans-serif;color:#12275a;outline:none}
+.lg-field input:focus{border-color:#fa6401;box-shadow:0 0 0 4px rgba(250,100,1,.14)}
+.lg-field input.bad{border-color:#e11d48;box-shadow:0 0 0 4px rgba(225,29,72,.12)}
+#ffLoginErr{min-height:18px;font-size:12px;font-weight:600;color:#e11d48;margin:-4px 2px 8px}
+.lg-row{display:flex;align-items:center;gap:8px;font-size:12px;color:#64748b;margin:2px 2px 16px;cursor:pointer;user-select:none}
+.lg-row input{width:16px;height:16px;accent-color:#fa6401}
+#ffLoginBtn{width:100%;height:50px;border:0;border-radius:14px;background:linear-gradient(135deg,#12275a,#1c3d7d);color:#fff;font:800 14.5px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 14px 28px -14px rgba(18,39,90,.8)}
+#ffLoginBtn:hover{transform:translateY(-1px);box-shadow:0 18px 32px -14px rgba(18,39,90,.9)}
+#ffLoginBtn i{color:#ffa45c}
+#ffLoginCard .lg-foot{text-align:center;font-size:10.5px;color:#94a3b8;margin-top:18px;line-height:1.6}
+#ffLoginCard .lg-foot b{color:#64748b;font-weight:700}
+#ffLogout{border:1px solid rgba(148,163,184,.35);border-radius:999px;padding:10px 14px;background:rgba(255,255,255,.94);color:#b42318;font:800 11px Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(15,23,42,.12);cursor:pointer;backdrop-filter:blur(12px)}
+#ffLoginCard,#ffLoginCard *{box-sizing:border-box}
+#ffLoginCard label.lg-row{text-transform:none;letter-spacing:0;font-weight:600;font-size:12px;color:#64748b;display:flex}
+@media print{#ffLogin,#ffLogout{display:none!important}}
+</style>
 <style id="ffPremiumCss">
 /* ===== Premium polish (warna & tema tetap) ===== */
 :root{--ff-ease:cubic-bezier(.22,1,.36,1)}
@@ -3993,7 +4026,8 @@ function buildReportHTML(){
     ['fa-shield-halved','Audit kualitas data','Ctrl+Shift+Q',()=>ffOpenAudit()],
     ['fa-cloud-arrow-down','Cadangkan data (backup)','',()=>backupData()],
     ['fa-font','Ganti mode nama singkat/panjang','',()=>toggleDisplayMode()],
-    ['fa-circle-half-stroke','Ganti tema terang/gelap','',()=>toggleTheme()]
+    ['fa-circle-half-stroke','Ganti tema terang/gelap','',()=>toggleTheme()],
+    ['fa-right-from-bracket','Keluar (logout)','',()=>ffLogout()]
   ];
   const wrap = document.createElement('div');
   wrap.id = 'ffCmd';
@@ -4026,6 +4060,68 @@ function buildReportHTML(){
 document.addEventListener('DOMContentLoaded', () => {
   try { const t = new URLSearchParams(location.search).get('tab'); if (t === 'rekap' || t === 'absensi') switchTab(t); } catch(e){}
 });
+</script>
+
+<script id="ffLoginJs">
+/* ===== Login nama + NIK (sisi browser, tanpa server) ===== */
+(function(){
+  const KEY = 'ff_login', root = document.documentElement;
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || 'null'); } catch(e){ return null; } };
+  const logo = document.querySelector('.brand-logo')?.src || '';
+  const wrap = document.createElement('div');
+  wrap.id = 'ffLogin';
+  wrap.innerHTML = `<div id="ffLoginCard" role="dialog" aria-label="Masuk">
+    <div class="lg-logo">${logo ? `<img src="${logo}" alt="Flexofast">` : ''}</div>
+    <h2>Selamat datang</h2>
+    <div class="lg-sub">Masuk dengan nama dan NIK untuk membuka Flexoflow Smart Center</div>
+    <label for="ffLgName">Nama</label>
+    <div class="lg-field"><i class="fa-solid fa-user"></i><input id="ffLgName" type="text" autocomplete="name" placeholder="Nama lengkap" maxlength="60"></div>
+    <label for="ffLgNik">NIK</label>
+    <div class="lg-field"><i class="fa-solid fa-id-card"></i><input id="ffLgNik" type="text" autocomplete="off" placeholder="Nomor induk karyawan" maxlength="24"></div>
+    <div id="ffLoginErr" role="alert"></div>
+    <label class="lg-row"><input id="ffLgRemember" type="checkbox" checked> Ingat saya di perangkat ini</label>
+    <button id="ffLoginBtn" type="button">Masuk <i class="fa-solid fa-arrow-right"></i></button>
+    <div class="lg-foot"><b>© 2026 PT Flexofast Solusi Indonesia</b><br>Rekap ini dibuat oleh @tyowhydi</div>
+  </div>`;
+  document.body.appendChild(wrap);
+  const $n = wrap.querySelector('#ffLgName'), $k = wrap.querySelector('#ffLgNik'), $e = wrap.querySelector('#ffLoginErr'), $r = wrap.querySelector('#ffLgRemember');
+
+  const prefill = () => { const u = read(); if (u){ $n.value = u.name || ''; $k.value = u.nik || ''; } };
+  const fail = (el, msg) => { $e.textContent = msg; el.classList.add('bad'); el.focus(); };
+  const submit = () => {
+    $n.classList.remove('bad'); $k.classList.remove('bad'); $e.textContent = '';
+    const name = $n.value.trim().replace(/\s+/g, ' '), nik = $k.value.trim();
+    if (name.length < 3) return fail($n, 'Nama minimal 3 karakter.');
+    if (!/^[A-Za-z0-9.\-\/]{3,24}$/.test(nik)) return fail($k, 'NIK 3–24 karakter (huruf/angka), tanpa spasi.');
+    const data = JSON.stringify({ name, nik, t: Date.now() });
+    try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); (($r.checked) ? localStorage : sessionStorage).setItem(KEY, data); } catch(e){}
+    // isi profil rekap pribadi
+    const pn = document.getElementById('rkInpName'), pk = document.getElementById('rkInpNip');
+    if (pn && pk){
+      pn.value = name; pk.value = nik;
+      pn.dispatchEvent(new Event('input', { bubbles:true })); pk.dispatchEvent(new Event('input', { bubbles:true }));
+    }
+    wrap.classList.add('leaving');
+    setTimeout(() => { root.classList.remove('ff-locked'); wrap.classList.remove('leaving'); window.scrollTo(0, 0); try { toast && toast('success', 'Selamat datang, ' + name); } catch(e){} }, 420);
+  };
+  window.ffLogout = () => {
+    try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch(e){}
+    $n.value = ''; $k.value = ''; $e.textContent = '';
+    root.classList.add('ff-locked'); setTimeout(() => $n.focus(), 80);
+  };
+  wrap.querySelector('#ffLoginBtn').addEventListener('click', submit);
+  [$n, $k].forEach(el => { el.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); (el === $n && !$k.value) ? $k.focus() : submit(); } }); el.addEventListener('input', () => { el.classList.remove('bad'); $e.textContent = ''; }); });
+  prefill();
+  if (root.classList.contains('ff-locked')) setTimeout(() => $n.focus(), 250);
+
+  const dock = document.getElementById('ffUpgradeDock');
+  if (dock){
+    const b = document.createElement('button'); b.id = 'ffLogout'; b.type = 'button';
+    b.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> Keluar';
+    b.title = 'Keluar dari akun'; b.onclick = () => { if (confirm('Keluar dari Flexoflow?')) ffLogout(); };
+    dock.append(b);
+  }
+})();
 </script>
 
 </body>
