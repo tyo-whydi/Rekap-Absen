@@ -562,6 +562,25 @@ html.dark .fn-tr .m b{color:#e5ecff}
 #fnAddFab{display:none;position:fixed;left:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:56;height:52px;padding:0 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#ff8a3d,#fa6401);color:#fff;font:800 13.5px Inter,sans-serif;align-items:center;gap:8px;box-shadow:0 16px 32px -12px rgba(250,100,1,.95);cursor:pointer}
 @media(max-width:767px){#fnAddFab.show{display:flex}.fn-mnav span{min-width:0;flex:1}.fn-mnav{flex:1}.fn-sp{display:none}}
 @media print{#fnAddFab,.fn-ov{display:none!important}}
+.fn-note{font-size:12px;color:#64748b;background:rgba(148,163,184,.16);border-radius:12px;padding:10px 12px;margin-bottom:12px;line-height:1.5}
+.fn-err{min-height:0;color:#e11d48;font-size:12px;font-weight:700;margin-top:8px}.fn-err:empty{display:none}
+.fn-fr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fn-sheet input[type=month]{width:100%;height:46px;border-radius:13px;border:1.5px solid #d9e0ec;background:#fff;padding:0 12px;font:600 14px Inter,sans-serif;color:#12275a;outline:none}
+.fn-sheet .fn-btn{background:#fff}.fn-sheet .fn-btn.navy{background:linear-gradient(135deg,#12275a,#1c3d7d)}
+.fn-gauge{width:230px;max-width:80%;height:auto;margin-bottom:6px}
+.fn-tip{display:flex;gap:9px;font-size:11.5px;line-height:1.45;color:#475569;background:rgba(245,158,11,.14);border-radius:12px;padding:9px 11px;margin-top:8px}
+.fn-tip i{color:#f59e0b;margin-top:2px}
+html.dark .fn-tip{color:#cbd5e1}
+.fn-wl{display:grid;gap:8px}.fn-wr{display:flex;align-items:center;gap:11px;font-size:12.5px;font-weight:700;color:#12275a}
+.fn-wr span{flex:1;min-width:0}.fn-wr small{display:block;font-size:10.5px;color:#64748b;font-weight:600}
+.fn-wr b{font-variant-numeric:tabular-nums}
+html.dark .fn-wr{color:#e5ecff}
+.fn-goal{border:1.5px solid rgba(148,163,184,.4);background:rgba(255,255,255,.35);border-radius:16px;padding:14px}
+.fn-goal .gt{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:#12275a}.fn-goal .gt b{flex:1;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fn-goal .gt span{font-weight:800;color:#fa6401}
+html.dark .fn-goal .gt{color:#e5ecff}
+.fn-goal .gs{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;color:#64748b;margin-top:8px}
+.fn-chips button[data-md]{padding:0 14px}
+@media(max-width:767px){.fn-tools select{flex:1}}
 </style>
 <style id="ffPremiumCss">
 /* ===== Premium polish (warna & tema tetap) ===== */
@@ -4164,6 +4183,7 @@ function buildReportHTML(){
     ['fa-circle-half-stroke','Ganti tema terang/gelap','',()=>toggleTheme()],
     ['fa-wallet','Buka tab Keuangan','',()=>switchTab('keuangan')],
     ['fa-circle-plus','Tambah transaksi keuangan','',()=>{switchTab('keuangan');ffFin.add();}],
+    ['fa-image','Laporan keuangan (PNG)','',()=>{switchTab('keuangan');ffFin.png();}],
     ['fa-right-from-bracket','Keluar (logout)','',()=>ffLogout()]
   ];
   const wrap = document.createElement('div');
@@ -4292,7 +4312,7 @@ const MN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','
 const MS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const DN = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const now0 = new Date();
-const fn = { ym:{y:now0.getFullYear(), m:now0.getMonth()}, type:'all', cat:'all', q:'', data:null, key:'', kind:'out', edit:null, armed:null, armT:null };
+const fn = { ym:{y:now0.getFullYear(), m:now0.getMonth()}, type:'all', cat:'all', q:'', data:null, key:'', kind:'out', edit:null, armed:null, armT:null, mode:'month', sort:'new', mgr:'' };
 
 const pad = n => String(n).padStart(2,'0');
 const iso = (y,m,d) => `${y}-${pad(m+1)}-${pad(d)}`;
@@ -4309,8 +4329,8 @@ function load(){
   if (fn.key !== k){
     fn.key = k;
     try { fn.data = JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ fn.data = null; }
-    if (!fn.data || !Array.isArray(fn.data.tx)) fn.data = { tx:[], budgets:{}, goal:0 };
-    fn.data.budgets = fn.data.budgets || {};
+    if (!fn.data || !Array.isArray(fn.data.tx)) fn.data = { tx:[], budgets:{}, goal:0, recur:[], goals:[], open:{} };
+    fn.data.budgets = fn.data.budgets || {}; fn.data.recur = fn.data.recur || []; fn.data.goals = fn.data.goals || []; fn.data.open = fn.data.open || {};
   }
   return fn.data;
 }
@@ -4355,10 +4375,10 @@ function areaBalance(y, m){
   const area = pts.length ? `<path d="M${sx(0)},${g.y(0)} L${pts.join(' L')} L${sx(bal.length-1)},${g.y(0)} Z" fill="url(#fnGa)"/><polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${sx(bal.length-1)}" cy="${g.y(lv)}" r="4.5" fill="#fff" stroke="${col}" stroke-width="2.6"/><text x="${Math.min(sx(bal.length-1), W-pr-2)}" y="${g.y(lv)-10}" text-anchor="end" class="fn-tx" style="font-size:11px;font-weight:800">${short(lv)}</text>` : '';
   return `<svg viewBox="0 0 ${W} ${H}" class="fn-svg">${g.s}<line x1="${pl}" x2="${W-pr}" y1="${g.y(0)}" y2="${g.y(0)}" stroke="rgba(100,116,139,.55)" stroke-width="1"/>${area}${xl}</svg>`;
 }
-function trend6(y, m){
-  const ms = []; for (let i = 5; i >= 0; i--){ let mm = m - i, yy = y; while (mm < 0){ mm += 12; yy--; } ms.push({ y:yy, m:mm }); }
+function trend6(y, m, n = 6){
+  const ms = []; for (let i = n - 1; i >= 0; i--){ let mm = m - i, yy = y; while (mm < 0){ mm += 12; yy--; } ms.push({ y:yy, m:mm }); }
   const data = ms.map(o => { const t = monthTx(o.y, o.m); return { ...o, i:sum(t, 'in'), o:sum(t, 'out') }; });
-  const max = Math.max(1, ...data.map(d => Math.max(d.i, d.o))), W = 720, H = 230, pl = 40, pr = 8, pt = 10, pb = 38, g = gridY(W, H, pl, pt, pb, pr, 0, max), gw = (W - pl - pr) / 6, bw = Math.min(30, gw * .27); let b = '';
+  const max = Math.max(1, ...data.map(d => Math.max(d.i, d.o))), W = 720, H = 230, pl = 40, pr = 8, pt = 10, pb = 38, g = gridY(W, H, pl, pt, pb, pr, 0, max), gw = (W - pl - pr) / n, bw = Math.min(30, gw * .27); let b = '';
   data.forEach((d, k) => { const x = pl + gw * k + gw / 2, n = d.i - d.o;
     if (d.i) b += `<rect x="${x-bw-1}" y="${g.y(d.i)}" width="${bw}" height="${g.y(0)-g.y(d.i)}" rx="4" fill="url(#fnGi)"><title>${MN[d.m]}: masuk ${rp(d.i)}</title></rect>`;
     if (d.o) b += `<rect x="${x+1}" y="${g.y(d.o)}" width="${bw}" height="${g.y(0)-g.y(d.o)}" rx="4" fill="url(#fnGo)"><title>${MN[d.m]}: keluar ${rp(d.o)}</title></rect>`;
@@ -4373,93 +4393,163 @@ function delta(c, p, goodUp){
   const pc = Math.round((c - p) / p * 100), up = pc >= 0, good = goodUp ? up : !up;
   return `<span class="${good ? 'fn-up' : 'fn-down'}"><i class="fa-solid fa-arrow-${up ? 'up' : 'down'}"></i> ${Math.abs(pc)}%</span> vs bulan lalu`;
 }
+const dlt = (c, p, goodUp) => {
+  const lab = fn.mode === 'year' ? 'tahun lalu' : 'bulan lalu';
+  if (!p) return c ? '<span class="fn-up">data baru</span>' : 'belum ada data';
+  const pc = Math.round((c - p) / p * 100), up = pc >= 0, good = goodUp ? up : !up;
+  return `<span class="${good ? 'fn-up' : 'fn-down'}"><i class="fa-solid fa-arrow-${up ? 'up' : 'down'}"></i> ${Math.abs(pc)}%</span> vs ${lab}`;
+};
+function periodData(){
+  const d = load(), { y, m } = fn.ym, isY = fn.mode === 'year';
+  const sel = (yy, mm) => isY ? d.tx.filter(t => t.date.startsWith(yy + '-')) : monthTx(yy, mm);
+  const pv = isY ? { y:y-1, m } : (m === 0 ? { y:y-1, m:11 } : { y, m:m-1 });
+  return { d, y, m, isY, tx:sel(y, m), ptx:sel(pv.y, pv.m) };
+}
+function health(S, P){
+  const { d, isY, tx } = P, buds = OUT_CATS.filter(c => +d.budgets[c.k] > 0), parts = [];
+  const s1 = Math.max(0, Math.min(40, S.rate / 0.2 * 40));
+  parts.push({ l:'Rasio tabungan', v:s1, max:40, n:S.inc ? Math.round(S.rate * 100) + '% dari pemasukan' : 'belum ada pemasukan' });
+  let s2 = 15, n2 = 'atur anggaran agar lebih akurat';
+  if (buds.length){ const ok = buds.filter(c => (S.byCat[c.k] || 0) <= d.budgets[c.k] * S.mult).length; s2 = ok / buds.length * 30; n2 = ok + '/' + buds.length + ' kategori sesuai'; }
+  parts.push({ l:'Disiplin anggaran', v:s2, max:30, n:n2 });
+  const s3 = S.pout ? (S.out <= S.pout ? 20 : Math.max(0, 20 - (S.out / S.pout - 1) * 40)) : 12;
+  parts.push({ l:'Tren pengeluaran', v:s3, max:20, n:S.pout ? (S.out <= S.pout ? 'turun / stabil' : 'naik ' + Math.round((S.out / S.pout - 1) * 100) + '%') : 'belum ada pembanding' });
+  const dist = new Set(tx.map(t => isY ? t.date.slice(0, 7) : t.date)).size, s4 = Math.min(10, dist / Math.max(1, S.el) * 10 * (isY ? 1 : 1.5));
+  parts.push({ l:'Konsistensi catat', v:s4, max:10, n:dist + (isY ? ' bulan' : ' hari') + ' tercatat' });
+  const score = Math.round(parts.reduce((s, p) => s + p.v, 0));
+  const label = score >= 80 ? 'Sangat sehat' : score >= 60 ? 'Sehat' : score >= 40 ? 'Cukup' : 'Perlu perhatian', col = score >= 80 ? '#10b981' : score >= 60 ? '#22c55e' : score >= 40 ? '#f59e0b' : '#f43f5e';
+  const tips = [];
+  if (!tx.length) tips.push('Mulai catat transaksi harian agar analisis lebih akurat.');
+  else {
+    const top = Object.entries(S.byCat).sort((a, b) => b[1] - a[1])[0];
+    if (S.inc && S.rate < 0) tips.push('Pengeluaran melebihi pemasukan' + (top ? ' — tekan kategori ' + top[0] + '.' : '.'));
+    else if (S.inc && S.rate < 0.2) tips.push('Rasio tabungan ' + Math.round(S.rate * 100) + '%, upayakan minimal 20%.');
+    buds.forEach(c => { const sp = S.byCat[c.k] || 0, b = d.budgets[c.k] * S.mult; if (sp > b) tips.push('Anggaran ' + c.k + ' terlampaui ' + rp(sp - b) + '.'); });
+    Object.entries(S.byCat).forEach(([k, v]) => { const pv = S.pByCat[k] || 0; if (pv > 0 && v > pv * 1.3 && v - pv > 50000) tips.push(k + ' naik ' + Math.round((v / pv - 1) * 100) + '% dibanding periode lalu.'); });
+    if (!tips.length) tips.push('Keuanganmu terkendali, pertahankan kebiasaan ini.');
+  }
+  return { score, label, col, parts, tips:tips.slice(0, 3) };
+}
+function stats(P){
+  const { y, m, isY, tx, ptx } = P, n = new Date(), cur = isY ? n.getFullYear() === y : (n.getFullYear() === y && n.getMonth() === m), dim = new Date(y, m + 1, 0).getDate();
+  const grp = (a, type) => { const o = {}; a.filter(t => t.type === type).forEach(t => { o[t.cat] = (o[t.cat] || 0) + t.amt; }); return o; };
+  const inc = sum(tx, 'in'), out = sum(tx, 'out'), S = { inc, out, bal:inc - out, pinc:sum(ptx, 'in'), pout:sum(ptx, 'out'), cur, dim, el:isY ? (cur ? n.getMonth() + 1 : 12) : (cur ? n.getDate() : dim), mult:isY ? 12 : 1, byCat:grp(tx, 'out'), pByCat:grp(ptx, 'out'), bySrc:grp(tx, 'in'), rate:inc ? (inc - out) / inc : 0 };
+  S.h = health(S, P); return S;
+}
+const card = (inner, ex) => `<section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm" style="margin:0${ex || ''}">${inner}</section>`;
+const H3 = (ic, col, t, s) => `<h3 class="fn-h"><i class="fa-solid ${ic}" style="color:${col}"></i>${t}${s ? '<small>' + s + '</small>' : ''}</h3>`;
+const WICON = { 'Tunai':'fa-money-bill-wave', 'Transfer':'fa-building-columns', 'E-Wallet':'fa-wallet', 'Kartu':'fa-credit-card' };
+function walletBal(){ const d = load(), r = {}; METHODS.forEach(k => { r[k] = +((d.open || {})[k]) || 0; }); d.tx.forEach(t => { const k = t.method || 'Tunai'; r[k] = (r[k] || 0) + (t.type === 'in' ? t.amt : -t.amt); }); return r; }
+function gauge(S){
+  const L = Math.PI * 70, v = L * S.h.score / 100;
+  return `<svg viewBox="0 0 200 120" class="fn-gauge"><path d="M30 100 A70 70 0 0 1 170 100" fill="none" stroke="rgba(148,163,184,.3)" stroke-width="16" stroke-linecap="round"/><path d="M30 100 A70 70 0 0 1 170 100" fill="none" stroke="${S.h.col}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${v} ${L + 4}"/><text x="100" y="88" text-anchor="middle" class="fn-tx" style="font-size:34px;font-weight:800">${S.h.score}</text><text x="100" y="108" text-anchor="middle" style="font-size:11px;font-weight:800;fill:${S.h.col}">${S.h.label}</text></svg>`;
+}
+function nextDue(r){ let yy = now0.getFullYear(), mm = now0.getMonth(); const t0 = todayISO(); for (let i = 0; i < 3; i++){ const dim = new Date(yy, mm + 1, 0).getDate(), dt = iso(yy, mm, Math.min(r.day, dim)); if (dt >= t0) return dt; mm++; if (mm > 11){ mm = 0; yy++; } } return ''; }
+const fmtD = s => { if (!s) return '—'; const dt = new Date(s + 'T00:00:00'); return dt.getDate() + ' ' + MS[dt.getMonth()] + ' ' + dt.getFullYear(); };
+
 function render(){
   const root = $('fnMain'); if (!root) return;
-  const d = load(), { y, m } = fn.ym, tx = monthTx(y, m), inc = sum(tx, 'in'), out = sum(tx, 'out'), bal = inc - out;
-  const pm = m === 0 ? { y:y-1, m:11 } : { y, m:m-1 }, ptx = monthTx(pm.y, pm.m), pinc = sum(ptx, 'in'), pout = sum(ptx, 'out');
-  const dim = new Date(y, m + 1, 0).getDate(), n = new Date(), cur = n.getFullYear() === y && n.getMonth() === m, el = cur ? n.getDate() : dim;
-  const rate = inc ? Math.round((inc - out) / inc * 100) : 0, goal = +d.goal || 0, saved = Math.max(0, bal);
+  applyRecurring();
+  const P = periodData(), S = stats(P), { d, y, m, isY, tx } = P, { inc, out, bal, byCat, pByCat, bySrc, mult, el, cur, dim } = S;
+  const goal = (+d.goal || 0) * mult, saved = Math.max(0, bal), rate = Math.round(S.rate * 100);
   const u = login(), who = (u && u.name) || (window.state && state.rekapProfile && state.rekapProfile.name) || 'Pengguna';
-
-  // pengeluaran per kategori
-  const byCat = {}; tx.filter(t => t.type === 'out').forEach(t => { byCat[t.cat] = (byCat[t.cat] || 0) + t.amt; });
+  const plabel = isY ? 'Tahun ' + y : MN[m] + ' ' + y;
   let cats = Object.entries(byCat).map(([k, v]) => ({ k, v, c:meta('out', k).c })).sort((a, b) => b.v - a.v);
   if (cats.length > 7){ const rest = cats.slice(6), rv = rest.reduce((s, x) => s + x.v, 0); cats = cats.slice(0, 6).concat([{ k:'Lainnya (' + rest.length + ')', v:rv, c:'#94a3b8' }]); }
   const legend = cats.map(c => `<div class="r"><span class="dot" style="background:${c.c}"></span><span class="n">${esc(c.k)}</span><span class="p">${rp(c.v)}</span><span class="pc">${Math.round(c.v / out * 100)}%</span></div>`).join('');
-  // sumber pemasukan
-  const bySrc = {}; tx.filter(t => t.type === 'in').forEach(t => { bySrc[t.cat] = (bySrc[t.cat] || 0) + t.amt; });
   const srcs = Object.entries(bySrc).map(([k, v]) => ({ k, v, c:meta('in', k).c })).sort((a, b) => b.v - a.v);
-  const stack = srcs.length ? `<div class="fn-trk" style="height:16px;display:flex;margin-bottom:12px">${srcs.map(s => `<b style="width:${s.v / inc * 100}%;background:${s.c};border-radius:0" title="${esc(s.k)}: ${rp(s.v)}"></b>`).join('')}</div><div class="fn-leg">${srcs.map(s => `<div class="r"><span class="dot" style="background:${s.c}"></span><span class="n">${esc(s.k)}</span><span class="p">${rp(s.v)}</span><span class="pc">${Math.round(s.v / inc * 100)}%</span></div>`).join('')}</div>` : empty('fa-sack-dollar', 'Belum ada pemasukan bulan ini');
-  // anggaran
-  const buds = OUT_CATS.filter(c => +d.budgets[c.k] > 0), totB = buds.reduce((s, c) => s + +d.budgets[c.k], 0), spB = buds.reduce((s, c) => s + (byCat[c.k] || 0), 0);
-  const budHTML = buds.length ? buds.map(c => { const b = +d.budgets[c.k], sp = byCat[c.k] || 0, p = sp / b * 100, col = p > 100 ? '#e11d48' : p >= 75 ? '#f59e0b' : '#10b981';
+  const stack = srcs.length ? `<div class="fn-trk" style="height:16px;display:flex;margin-bottom:12px">${srcs.map(s => `<b style="width:${s.v / inc * 100}%;background:${s.c};border-radius:0" title="${esc(s.k)}: ${rp(s.v)}"></b>`).join('')}</div><div class="fn-leg">${srcs.map(s => `<div class="r"><span class="dot" style="background:${s.c}"></span><span class="n">${esc(s.k)}</span><span class="p">${rp(s.v)}</span><span class="pc">${Math.round(s.v / inc * 100)}%</span></div>`).join('')}</div>` : empty('fa-sack-dollar', 'Belum ada pemasukan pada periode ini');
+  const buds = OUT_CATS.filter(c => +d.budgets[c.k] > 0), totB = buds.reduce((s, c) => s + +d.budgets[c.k] * mult, 0), spB = buds.reduce((s, c) => s + (byCat[c.k] || 0), 0);
+  const budHTML = buds.length ? buds.map(c => { const b = +d.budgets[c.k] * mult, sp = byCat[c.k] || 0, p = sp / b * 100, col = p > 100 ? '#e11d48' : p >= 75 ? '#f59e0b' : '#10b981';
     return `<div class="fn-bg"><div class="t"><i class="fa-solid ${c.ic}" style="color:${c.c}"></i>${esc(c.k)}<em>${rp(sp)} / ${rp(b)}</em></div><div class="fn-trk"><b style="width:${Math.min(100, p)}%;background:${col}"></b></div><div style="font-size:10.5px;margin-top:4px;font-weight:700;color:${col}">${p > 100 ? 'Melebihi ' + rp(sp - b) : 'Sisa ' + rp(b - sp) + ' (' + Math.round(100 - p) + '%)'}</div></div>`; }).join('')
     : empty('fa-bullseye', 'Belum ada anggaran.<br>Atur batas per kategori agar pengeluaran terkontrol.');
-  // wawasan
-  const dayOut = {}; tx.filter(t => t.type === 'out').forEach(t => { dayOut[t.date] = (dayOut[t.date] || 0) + t.amt; });
+  const dayOut = {}; tx.filter(t => t.type === 'out').forEach(t => { const k = isY ? t.date.slice(0, 7) : t.date; dayOut[k] = (dayOut[k] || 0) + t.amt; });
   const topDay = Object.entries(dayOut).sort((a, b) => b[1] - a[1])[0], bigTx = tx.filter(t => t.type === 'out').sort((a, b) => b.amt - a.amt)[0];
-  const avg = out / Math.max(1, el), proj = cur ? avg * dim : out, left = totB ? (totB - out) / Math.max(1, dim - el) : 0;
+  const avg = out / Math.max(1, el), proj = cur ? avg * (isY ? 12 : dim) : out, left = totB ? (totB - out) / Math.max(1, (isY ? 12 : dim) - el) : 0;
   const row = (c, ic, l, v) => `<div class="r"><i class="fa-solid ${ic}" style="background:${c}"></i>${l}<b>${v}</b></div>`;
-  const ins = row('#f97316', 'fa-calendar-day', 'Rata-rata keluar / hari', rp(avg))
-    + (cur ? row('#8b5cf6', 'fa-chart-line', 'Proyeksi keluar akhir bulan', rp(proj)) : '')
-    + row('#ef4444', 'fa-fire', 'Hari paling boros', topDay ? `${+topDay[0].slice(8)} ${MS[m]} · ${rp(topDay[1])}` : '—')
+  const ins = row('#f97316', 'fa-calendar-day', isY ? 'Rata-rata keluar / bulan' : 'Rata-rata keluar / hari', rp(avg))
+    + (cur ? row('#8b5cf6', 'fa-chart-line', isY ? 'Proyeksi keluar setahun' : 'Proyeksi keluar akhir bulan', rp(proj)) : '')
+    + row('#ef4444', 'fa-fire', isY ? 'Bulan paling boros' : 'Hari paling boros', topDay ? (isY ? MN[+topDay[0].slice(5) - 1] : (+topDay[0].slice(8) + ' ' + MS[m])) + ' · ' + rp(topDay[1]) : '—')
     + row('#0ea5e9', 'fa-trophy', 'Kategori terbesar', cats[0] ? `${esc(cats[0].k)} (${Math.round(cats[0].v / out * 100)}%)` : '—')
-    + row('#f59e0b', 'fa-receipt', 'Pengeluaran terbesar', bigTx ? `${rp(bigTx.amt)}` : '—')
-    + (totB && cur ? row(left >= 0 ? '#10b981' : '#e11d48', 'fa-wallet', 'Jatah aman / hari', rp(left)) : '')
+    + row('#f59e0b', 'fa-receipt', 'Pengeluaran terbesar', bigTx ? rp(bigTx.amt) : '—')
+    + (totB && cur && !isY ? row(left >= 0 ? '#10b981' : '#e11d48', 'fa-wallet', 'Jatah aman / hari', rp(left)) : '')
     + row('#64748b', 'fa-list-check', 'Jumlah transaksi', tx.length + ' transaksi');
+  // skor, dompet, berulang, target
+  const parts = S.h.parts.map(p => `<div class="fn-bg" style="margin-bottom:9px"><div class="t" style="font-size:11.5px">${p.l}<em>${p.n}</em></div><div class="fn-trk" style="height:6px"><b style="width:${p.v / p.max * 100}%;background:${S.h.col}"></b></div></div>`).join('');
+  const tips = S.h.tips.map(t => `<div class="fn-tip"><i class="fa-solid fa-lightbulb"></i>${esc(t)}</div>`).join('');
+  const W = walletBal(), wTot = METHODS.reduce((s, k) => s + W[k], 0);
+  const wHTML = METHODS.map(k => `<div class="fn-wr"><div class="fn-ic" style="background:#12275a;width:34px;height:34px;font-size:13px;border-radius:11px"><i class="fa-solid ${WICON[k]}"></i></div><span>${k}</span><b style="color:${W[k] < 0 ? '#e11d48' : ''}">${rp(W[k])}</b></div>`).join('');
+  const rec = (d.recur || []).filter(r => r.active).map(r => ({ r, nx:nextDue(r) })).sort((a, b) => a.nx < b.nx ? -1 : 1);
+  const recHTML = rec.length ? rec.slice(0, 5).map(({ r, nx }) => { const c = meta(r.type, r.cat); return `<div class="fn-wr"><div class="fn-ic" style="background:${c.c};width:34px;height:34px;font-size:13px;border-radius:11px"><i class="fa-solid ${c.ic}"></i></div><span>${esc(r.cat)}<small>${fmtD(nx)}</small></span><b style="color:${r.type === 'in' ? '#059669' : '#e11d48'}">${r.type === 'in' ? '+' : '-'}${rp(r.amt)}</b></div>`; }).join('') : empty('fa-rotate', 'Belum ada transaksi berulang.<br>Tambahkan kontrakan, cicilan, atau gaji tetap.');
+  const goals = d.goals || [];
+  const gHTML = goals.length ? `<div class="fn-grid fn-g3">${goals.map(g => { const p = Math.min(100, g.saved / g.target * 100), done = g.saved >= g.target;
+    return `<div class="fn-goal"><div class="gt"><i class="fa-solid ${done ? 'fa-trophy' : 'fa-bullseye'}" style="color:${done ? '#f59e0b' : '#fa6401'}"></i><b>${esc(g.name)}</b><span>${Math.round(p)}%</span></div><div class="fn-trk" style="height:12px"><b style="width:${p}%;background:${done ? 'linear-gradient(90deg,#fbbf24,#f59e0b)' : 'linear-gradient(90deg,#ff8a3d,#fa6401)'}"></b></div><div class="gs"><span>${rp(g.saved)} / ${rp(g.target)}</span><span>${g.due ? 'Target ' + g.due : 'Tanpa batas waktu'}</span></div>${done ? '' : `<div class="gs" style="margin-top:2px"><span>Kurang ${rp(g.target - g.saved)}</span></div>`}</div>`; }).join('')}</div>` : empty('fa-flag-checkered', 'Belum ada target tabungan.<br>Buat target seperti dana darurat, motor, atau liburan.');
+
+  const charts = isY
+    ? card(H3('fa-chart-pie', '#f97316', 'Pengeluaran per kategori', rp(out)) + (out ? `<div class="fn-donutwrap">${donut(cats, out)}</div><div class="fn-leg" style="margin-top:12px">${legend}</div>` : empty('fa-chart-pie', 'Belum ada pengeluaran')))
+      + card(H3('fa-calendar-days', '#8b5cf6', 'Arus 12 bulan', 'masuk vs keluar') + '<div class="fn-key"><span><i style="background:#10b981"></i>Masuk</span><span><i style="background:#f43f5e"></i>Keluar</span></div>' + (tx.length ? trend6(y, 11, 12) : empty('fa-calendar-days', 'Belum ada data')))
+    : card(H3('fa-chart-pie', '#f97316', 'Pengeluaran per kategori', rp(out)) + (out ? `<div class="fn-donutwrap">${donut(cats, out)}</div><div class="fn-leg" style="margin-top:12px">${legend}</div>` : empty('fa-chart-pie', 'Belum ada pengeluaran bulan ini')))
+      + card(H3('fa-chart-column', '#0ea5e9', 'Arus harian', MN[m]) + '<div class="fn-key"><span><i style="background:#10b981"></i>Masuk</span><span><i style="background:#f43f5e"></i>Keluar</span></div>' + (tx.length ? barsDaily(y, m) : empty('fa-chart-column', 'Belum ada transaksi')))
+      + card(H3('fa-chart-area', '#10b981', 'Saldo kumulatif', 'selama bulan ini') + (tx.length ? areaBalance(y, m) : empty('fa-chart-area', 'Belum ada transaksi')))
+      + card(H3('fa-calendar-days', '#8b5cf6', 'Tren 6 bulan', 'masuk vs keluar') + '<div class="fn-key"><span><i style="background:#10b981"></i>Masuk</span><span><i style="background:#f43f5e"></i>Keluar</span></div>' + (d.tx.length ? trend6(y, m) : empty('fa-calendar-days', 'Belum ada data')));
+  const sec = (a, b, cl) => `<button class="fn-btn" data-a="${a}" style="height:34px;font-size:11.5px"><i class="fa-solid ${cl}"></i>${b}</button>`;
 
   root.innerHTML = `
   <section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm"><div class="fn-bar">
-    <div class="fn-mnav"><button data-a="prev" aria-label="Bulan sebelumnya"><i class="fa-solid fa-chevron-left"></i></button><span>${MN[m]} ${y}</span><button data-a="next" aria-label="Bulan berikutnya"><i class="fa-solid fa-chevron-right"></i></button></div>
-    <button class="fn-btn" data-a="today">Bulan ini</button><div class="fn-sp"></div>
+    <div class="fn-mnav"><button data-a="prev" aria-label="Sebelumnya"><i class="fa-solid fa-chevron-left"></i></button><span>${isY ? y : MN[m] + ' ' + y}</span><button data-a="next" aria-label="Berikutnya"><i class="fa-solid fa-chevron-right"></i></button></div>
+    <div class="fn-chips"><button data-md="month" class="${isY ? '' : 'on'}">Bulanan</button><button data-md="year" class="${isY ? 'on' : ''}">Tahunan</button></div>
+    <button class="fn-btn" data-a="today">${isY ? 'Tahun ini' : 'Bulan ini'}</button><div class="fn-sp"></div>
     <button class="fn-btn" data-a="salary"><i class="fa-solid fa-file-import"></i> Impor gaji dari Rekap</button>
     <button class="fn-btn" data-a="budget"><i class="fa-solid fa-bullseye"></i> Anggaran</button>
     <button class="fn-btn pri" data-a="add"><i class="fa-solid fa-plus"></i> Tambah transaksi</button>
-  </div><div style="font-size:11.5px;color:#64748b;margin-top:10px">Catatan keuangan milik <b>${esc(who)}</b> · tersimpan di perangkat ini</div></section>
+  </div>
+  <div class="fn-bar" style="margin-top:10px;gap:8px">${sec('recur', 'Berulang', 'fa-rotate')}${sec('goals', 'Target tabungan', 'fa-flag-checkered')}${sec('wallet', 'Saldo awal dompet', 'fa-wallet')}${sec('backup', 'Cadangan & pulihkan', 'fa-cloud-arrow-down')}${sec('png', 'Laporan PNG', 'fa-image')}</div>
+  <div style="font-size:11.5px;color:#64748b;margin-top:10px">Catatan keuangan milik <b>${esc(who)}</b> · tersimpan di perangkat ini · ${plabel}</div></section>
 
   <div class="fn-grid fn-g4" style="margin-bottom:14px">
-    <div class="bg-white rounded-2xl border border-ink-100 fn-card fn-kpi shadow-sm" style="margin:0"><div class="l"><i class="fa-solid fa-scale-balanced" style="background:${bal >= 0 ? '#12275a' : '#e11d48'}"></i>Saldo bulan ini</div><div class="v" style="color:${bal < 0 ? '#e11d48' : ''}">${rp(bal)}</div><div class="d">${inc ? 'Sisa ' + rate + '% dari pemasukan' : 'Belum ada pemasukan'}</div></div>
-    <div class="bg-white rounded-2xl border border-ink-100 fn-card fn-kpi shadow-sm" style="margin:0"><div class="l"><i class="fa-solid fa-arrow-trend-up" style="background:#10b981"></i>Pemasukan</div><div class="v">${rp(inc)}</div><div class="d">${delta(inc, pinc, true)}</div></div>
-    <div class="bg-white rounded-2xl border border-ink-100 fn-card fn-kpi shadow-sm" style="margin:0"><div class="l"><i class="fa-solid fa-arrow-trend-down" style="background:#f43f5e"></i>Pengeluaran</div><div class="v">${rp(out)}</div><div class="d">${delta(out, pout, false)}</div></div>
-    <div class="bg-white rounded-2xl border border-ink-100 fn-card fn-kpi shadow-sm" style="margin:0"><div class="l"><i class="fa-solid fa-piggy-bank" style="background:#0d9488"></i>${goal ? 'Target tabungan' : 'Rasio tabungan'}</div><div class="v">${goal ? Math.min(100, Math.round(saved / goal * 100)) + '%' : (inc ? rate + '%' : '—')}</div><div class="d">${goal ? rp(saved) + ' dari ' + rp(goal) : (rate >= 20 ? '<span class="fn-up">Sehat (≥ 20%)</span>' : inc ? '<span class="fn-down">Di bawah 20%</span>' : '')}</div></div>
+    ${card(`<div class="fn-kpi"><div class="l"><i class="fa-solid fa-scale-balanced" style="background:${bal >= 0 ? '#12275a' : '#e11d48'}"></i>Saldo ${isY ? 'tahun ini' : 'bulan ini'}</div><div class="v" style="color:${bal < 0 ? '#e11d48' : ''}">${rp(bal)}</div><div class="d">${inc ? 'Sisa ' + rate + '% dari pemasukan' : 'Belum ada pemasukan'}</div></div>`)}
+    ${card(`<div class="fn-kpi"><div class="l"><i class="fa-solid fa-arrow-trend-up" style="background:#10b981"></i>Pemasukan</div><div class="v">${rp(inc)}</div><div class="d">${dlt(inc, S.pinc, true)}</div></div>`)}
+    ${card(`<div class="fn-kpi"><div class="l"><i class="fa-solid fa-arrow-trend-down" style="background:#f43f5e"></i>Pengeluaran</div><div class="v">${rp(out)}</div><div class="d">${dlt(out, S.pout, false)}</div></div>`)}
+    ${card(`<div class="fn-kpi"><div class="l"><i class="fa-solid fa-piggy-bank" style="background:#0d9488"></i>${goal ? 'Target tabungan' : 'Rasio tabungan'}</div><div class="v">${goal ? Math.min(100, Math.round(saved / goal * 100)) + '%' : (inc ? rate + '%' : '—')}</div><div class="d">${goal ? rp(saved) + ' dari ' + rp(goal) : (rate >= 20 ? '<span class="fn-up">Sehat (≥ 20%)</span>' : inc ? '<span class="fn-down">Di bawah 20%</span>' : '')}</div></div>`)}
   </div>
 
-  <div class="fn-grid fn-g2" style="margin-bottom:14px">
-    <section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm" style="margin:0"><h3 class="fn-h"><i class="fa-solid fa-chart-pie" style="color:#f97316"></i>Pengeluaran per kategori<small>${rp(out)}</small></h3>
-      ${out ? `<div class="fn-donutwrap">${donut(cats, out)}</div><div class="fn-leg" style="margin-top:12px">${legend}</div>` : empty('fa-chart-pie', 'Belum ada pengeluaran bulan ini')}</section>
-    <section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm" style="margin:0"><h3 class="fn-h"><i class="fa-solid fa-chart-column" style="color:#0ea5e9"></i>Arus harian<small>${MN[m]}</small></h3>
-      <div class="fn-key"><span><i style="background:#10b981"></i>Masuk</span><span><i style="background:#f43f5e"></i>Keluar</span></div>
-      ${tx.length ? barsDaily(y, m) : empty('fa-chart-column', 'Belum ada transaksi')}</section>
-    <section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm" style="margin:0"><h3 class="fn-h"><i class="fa-solid fa-chart-area" style="color:#10b981"></i>Saldo kumulatif<small>selama bulan ini</small></h3>${tx.length ? areaBalance(y, m) : empty('fa-chart-area', 'Belum ada transaksi')}</section>
-    <section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm" style="margin:0"><h3 class="fn-h"><i class="fa-solid fa-calendar-days" style="color:#8b5cf6"></i>Tren 6 bulan<small>masuk vs keluar</small></h3>
-      <div class="fn-key"><span><i style="background:#10b981"></i>Masuk</span><span><i style="background:#f43f5e"></i>Keluar</span></div>${d.tx.length ? trend6(y, m) : empty('fa-calendar-days', 'Belum ada data')}</section>
+  <div class="fn-grid fn-g2" style="margin-bottom:14px">${charts}</div>
+
+  <div class="fn-grid fn-g3" style="margin-bottom:14px">
+    ${card(H3('fa-heart-pulse', '#f43f5e', 'Skor kesehatan keuangan', plabel) + `<div style="display:flex;justify-content:center">${gauge(S)}</div>${parts}${tips}`)}
+    ${card(H3('fa-wallet', '#12275a', 'Saldo per dompet', rp(wTot)) + `<div class="fn-wl">${wHTML}</div><div style="font-size:10.5px;color:#64748b;margin-top:8px">Dihitung dari seluruh transaksi + saldo awal dompet.</div>`)}
+    ${card(H3('fa-rotate', '#0ea5e9', 'Tagihan & pemasukan berulang', rec.length ? rec.length + ' aktif' : '') + `<div class="fn-wl">${recHTML}</div><button class="fn-btn" data-a="recur" style="width:100%;margin-top:10px"><i class="fa-solid fa-sliders"></i> Kelola transaksi berulang</button>`)}
   </div>
 
   <div class="fn-grid fn-g3" style="margin-bottom:14px">
-    <section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm" style="margin:0"><h3 class="fn-h"><i class="fa-solid fa-bullseye" style="color:#fa6401"></i>Anggaran bulanan<small>${totB ? rp(spB) + ' / ' + rp(totB) : ''}</small></h3>${budHTML}<button class="fn-btn" data-a="budget" style="width:100%;margin-top:4px"><i class="fa-solid fa-sliders"></i> Atur anggaran & target tabungan</button></section>
-    <section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm" style="margin:0"><h3 class="fn-h"><i class="fa-solid fa-lightbulb" style="color:#f59e0b"></i>Wawasan</h3><div class="fn-ins">${ins}</div></section>
-    <section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm" style="margin:0"><h3 class="fn-h"><i class="fa-solid fa-sack-dollar" style="color:#10b981"></i>Sumber pemasukan<small>${rp(inc)}</small></h3>${stack}</section>
+    ${card(H3('fa-bullseye', '#fa6401', isY ? 'Anggaran tahunan' : 'Anggaran bulanan', totB ? rp(spB) + ' / ' + rp(totB) : '') + budHTML + '<button class="fn-btn" data-a="budget" style="width:100%;margin-top:4px"><i class="fa-solid fa-sliders"></i> Atur anggaran & target tabungan</button>')}
+    ${card(H3('fa-lightbulb', '#f59e0b', 'Wawasan') + `<div class="fn-ins">${ins}</div>`)}
+    ${card(H3('fa-sack-dollar', '#10b981', 'Sumber pemasukan', rp(inc)) + stack)}
   </div>
 
-  <section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm"><h3 class="fn-h"><i class="fa-solid fa-list" style="color:#12275a"></i>Riwayat transaksi<small>${tx.length} transaksi</small>
-    <span style="display:flex;gap:6px;margin-left:8px"><button class="fn-btn" data-a="xlsx" style="height:32px;font-size:11px"><i class="fa-solid fa-file-excel" style="color:#15803d"></i>Excel</button><button class="fn-btn" data-a="csv" style="height:32px;font-size:11px"><i class="fa-solid fa-file-csv"></i>CSV</button></span></h3>
-    <div class="fn-tools"><input id="fnQ" type="search" placeholder="Cari catatan / kategori…" value="${esc(fn.q)}"><div class="fn-chips">${[['all','Semua'],['in','Masuk'],['out','Keluar']].map(a => `<button data-t="${a[0]}" class="${fn.type === a[0] ? 'on' : ''}">${a[1]}</button>`).join('')}</div>
-      <select id="fnCat"><option value="all">Semua kategori</option>${[...new Set(IN_CATS.concat(OUT_CATS).map(c => c.k))].map(k => `<option ${fn.cat === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>
+  <section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm">${H3('fa-flag-checkered', '#fa6401', 'Target tabungan', goals.length ? goals.length + ' target' : '')}${gHTML}<button class="fn-btn" data-a="goals" style="margin-top:12px"><i class="fa-solid fa-plus"></i> Kelola target & setor</button></section>
+
+  <section class="bg-white rounded-2xl border border-ink-100 fn-card shadow-sm">${H3('fa-list', '#12275a', 'Riwayat transaksi', tx.length + ' transaksi')}
+    <div class="fn-tools"><input id="fnQ" type="search" placeholder="Cari catatan / kategori…" value="${esc(fn.q)}"><div class="fn-chips">${[['all', 'Semua'], ['in', 'Masuk'], ['out', 'Keluar']].map(a => `<button data-t="${a[0]}" class="${fn.type === a[0] ? 'on' : ''}">${a[1]}</button>`).join('')}</div>
+      <select id="fnCat"><option value="all">Semua kategori</option>${[...new Set(IN_CATS.concat(OUT_CATS).map(c => c.k))].map(k => `<option ${fn.cat === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
+      <select id="fnSort">${[['new', 'Terbaru'], ['big', 'Terbesar'], ['small', 'Terkecil']].map(a => `<option value="${a[0]}" ${fn.sort === a[0] ? 'selected' : ''}>${a[1]}</option>`).join('')}</select>
+      <button class="fn-btn" data-a="xlsx" style="height:40px"><i class="fa-solid fa-file-excel" style="color:#15803d"></i>Excel</button><button class="fn-btn" data-a="csv" style="height:40px"><i class="fa-solid fa-file-csv"></i>CSV</button></div>
     <div id="fnList">${listHTML(tx)}</div></section>`;
   const fab = $('fnAddFab'); if (fab) fab.classList.add('show');
 }
 function listHTML(tx){
   const q = fn.q.trim().toLowerCase();
   let a = tx.filter(t => (fn.type === 'all' || t.type === fn.type) && (fn.cat === 'all' || t.cat === fn.cat) && (!q || (t.note || '').toLowerCase().includes(q) || t.cat.toLowerCase().includes(q) || (t.method || '').toLowerCase().includes(q)));
-  a.sort((x, y) => x.date === y.date ? (x.id < y.id ? 1 : -1) : (x.date < y.date ? 1 : -1));
-  if (!a.length) return empty('fa-receipt', tx.length ? 'Tidak ada transaksi yang cocok' : 'Belum ada transaksi bulan ini.<br>Ketuk <b>Tambah transaksi</b> untuk mulai mencatat.');
+  const flat = fn.sort !== 'new';
+  a.sort(flat ? (x, y) => fn.sort === 'big' ? y.amt - x.amt : x.amt - y.amt : (x, y) => x.date === y.date ? (x.id < y.id ? 1 : -1) : (x.date < y.date ? 1 : -1));
+  if (!a.length) return empty('fa-receipt', tx.length ? 'Tidak ada transaksi yang cocok' : 'Belum ada transaksi pada periode ini.<br>Ketuk <b>Tambah transaksi</b> untuk mulai mencatat.');
   let h = '', last = '';
   a.slice(0, 300).forEach(t => {
-    if (t.date !== last){ last = t.date; const dt = new Date(t.date + 'T00:00:00'), net = a.filter(z => z.date === t.date).reduce((s, z) => s + (z.type === 'in' ? z.amt : -z.amt), 0);
+    if (!flat && t.date !== last){ last = t.date; const dt = new Date(t.date + 'T00:00:00'), net = a.filter(z => z.date === t.date).reduce((s, z) => s + (z.type === 'in' ? z.amt : -z.amt), 0);
       h += `<div class="fn-day"><span>${DN[dt.getDay()]}, ${dt.getDate()} ${MS[dt.getMonth()]} ${dt.getFullYear()}</span><span style="color:${net >= 0 ? '#059669' : '#e11d48'}">${net >= 0 ? '+' : ''}${rp(net)}</span></div>`; }
-    const c = meta(t.type, t.cat), arm = fn.armed === t.id;
-    h += `<div class="fn-tr"><div class="fn-ic" style="background:${c.c}"><i class="fa-solid ${c.ic}"></i></div><div class="m"><b>${esc(t.cat)}</b><span>${esc(t.note || '—')} · ${esc(t.method || '')}</span></div><div class="a ${t.type}">${t.type === 'in' ? '+' : '-'}${rp(t.amt)}</div>
-      <div class="x"><button data-a="edit" data-id="${t.id}" aria-label="Ubah"><i class="fa-solid fa-pen"></i></button><button data-a="del" data-id="${t.id}" class="${arm ? 'arm' : ''}" aria-label="Hapus">${arm ? 'Hapus?' : '<i class="fa-solid fa-trash"></i>'}</button></div></div>`; });
+    const c = meta(t.type, t.cat), arm = fn.armed === t.id, auto = t.src ? ' · <i class="fa-solid fa-rotate"></i> otomatis' : '';
+    h += `<div class="fn-tr"><div class="fn-ic" style="background:${c.c}"><i class="fa-solid ${c.ic}"></i></div><div class="m"><b>${esc(t.cat)}</b><span>${flat ? fmtD(t.date) + ' · ' : ''}${esc(t.note || '—')} · ${esc(t.method || '')}${auto}</span></div><div class="a ${t.type}">${t.type === 'in' ? '+' : '-'}${rp(t.amt)}</div>
+      <div class="x"><button data-a="edit" data-id="${t.id}" aria-label="Ubah"><i class="fa-solid fa-pen"></i></button><button data-a="dup" data-id="${t.id}" aria-label="Salin"><i class="fa-solid fa-copy"></i></button><button data-a="del" data-id="${t.id}" class="${arm ? 'arm' : ''}" aria-label="Hapus">${arm ? 'Hapus?' : '<i class="fa-solid fa-trash"></i>'}</button></div></div>`; });
   return h;
 }
 
@@ -4484,6 +4574,8 @@ function buildModals(){
     <label style="margin-top:14px">Target tabungan / bulan</label><div class="fn-bi"><div class="fn-ic" style="background:#0d9488"><i class="fa-solid fa-piggy-bank"></i></div><span>Sisa yang ingin ditabung</span><input inputmode="numeric" id="fnGoal" placeholder="0"></div>
     <button type="button" class="fn-save" id="fnBudSave">Simpan anggaran</button>
   </div></div>
+  <div class="fn-ov" id="fnMgr"><div class="fn-sheet" role="dialog"><div class="fn-sh-h"><b id="fnMgrTitle"></b><button type="button" data-x aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div><div id="fnMgrBody"></div></div></div>
+  <input type="file" id="fnFile" accept="application/json,.json" style="display:none">
   <button id="fnAddFab" type="button"><i class="fa-solid fa-plus"></i> Transaksi</button>`;
   while (wrap.firstChild) document.body.appendChild(wrap.firstChild);
 }
@@ -4509,8 +4601,8 @@ function saveTx(){
   if (!date){ err.textContent = 'Tanggal belum diisi.'; return; }
   const rec = { type:fn.kind, amt, cat:cat.c, date, method:$('fnMeth').value, note:$('fnNote').value.trim() };
   load();
-  if (fn.edit){ const t = fn.data.tx.find(z => z.id === fn.edit); if (t){ delete t.src; Object.assign(t, rec); } } else fn.data.tx.push({ id:uid(), ...rec });
-  save(); fn.ym = { y:+date.slice(0, 4), m:+date.slice(5, 7) - 1 }; $('fnModal').classList.remove('open'); render();
+  if (fn.edit){ const t = fn.data.tx.find(z => z.id === fn.edit); if (t){ Object.assign(t, rec); } } else fn.data.tx.push({ id:uid(), ...rec });
+  save(); fn.ym = { y:+date.slice(0, 4), m:+date.slice(5, 7) - 1 }; $('fnModal').classList.remove('open'); render(); overBudget(rec);
   note('success', (fn.kind === 'in' ? 'Pemasukan ' : 'Pengeluaran ') + rp(amt) + ' disimpan');
 }
 function openBud(){
@@ -4523,7 +4615,7 @@ function saveBud(){
 }
 function del(id){
   if (fn.armed !== id){ fn.armed = id; clearTimeout(fn.armT); fn.armT = setTimeout(() => { fn.armed = null; if (!$('pageKeuangan').classList.contains('hidden')) render(); }, 3500); return render(); }
-  clearTimeout(fn.armT); fn.armed = null; load(); fn.data.tx = fn.data.tx.filter(t => t.id !== id); save(); render(); note('success', 'Transaksi dihapus');
+  clearTimeout(fn.armT); fn.armed = null; load(); const gone = fn.data.tx.find(t => t.id === id); if (gone && gone.src && gone.src.indexOf('rec:') === 0){ const r = fn.data.recur.find(z => z.id === gone.src.split(':')[1]); if (r){ r.skip = r.skip || []; r.skip.push(gone.src); } } fn.data.tx = fn.data.tx.filter(t => t.id !== id); save(); render(); note('success', 'Transaksi dihapus');
 }
 function importSalary(){
   if (typeof rkCalcPay !== 'function' || !window.state){ return note('error', 'Fitur Rekap belum siap'); }
@@ -4549,6 +4641,130 @@ function exportData(kind){
     }
     note('success', 'File keuangan diunduh');
   } catch(e){ note('error', 'Gagal mengunduh: ' + e.message); }
+}
+
+/* ---------- berulang, target, dompet, cadangan, laporan PNG ---------- */
+function applyRecurring(){
+  const d = load(); if (!d.recur.length) return false; let ch = false; const t0 = todayISO(), ny = now0.getFullYear(), nm = now0.getMonth();
+  d.recur.forEach(r => { if (!r.active) return; let [yy, mm] = String(r.start).split('-').map(Number); mm -= 1; let g = 0;
+    while ((yy < ny || (yy === ny && mm <= nm)) && g++ < 36){ const dim = new Date(yy, mm + 1, 0).getDate(), date = iso(yy, mm, Math.min(r.day, dim)), src = 'rec:' + r.id + ':' + yy + '-' + pad(mm + 1);
+      if (date <= t0 && !d.tx.some(t => t.src === src) && !(r.skip || []).includes(src)){ d.tx.push({ id:uid(), type:r.type, amt:r.amt, cat:r.cat, date, method:r.method || 'Transfer', note:r.note || '', src }); ch = true; }
+      mm++; if (mm > 11){ mm = 0; yy++; } } });
+  if (ch) save(); return ch;
+}
+function overBudget(rec){
+  if (rec.type !== 'out') return; const d = load(), b = +d.budgets[rec.cat]; if (!b) return;
+  const sp = monthTx(+rec.date.slice(0, 4), +rec.date.slice(5, 7) - 1).filter(t => t.type === 'out' && t.cat === rec.cat).reduce((s, t) => s + t.amt, 0);
+  if (sp > b) note('warning', 'Anggaran ' + rec.cat + ' terlampaui ' + rp(sp - b));
+  else if (sp >= b * .85) note('info', 'Anggaran ' + rec.cat + ' sudah terpakai ' + Math.round(sp / b * 100) + '%');
+}
+function dupTx(id){
+  load(); const t = fn.data.tx.find(z => z.id === id); if (!t) return;
+  fn.data.tx.push({ id:uid(), type:t.type, amt:t.amt, cat:t.cat, method:t.method, note:t.note, date:(t.date.slice(0, 7) === todayISO().slice(0, 7)) ? todayISO() : t.date });
+  save(); render(); note('success', 'Transaksi disalin');
+}
+const ymNow = () => now0.getFullYear() + '-' + pad(now0.getMonth() + 1);
+const catOpts = (type, sel) => (type === 'in' ? IN_CATS : OUT_CATS).map(c => `<option ${c.k === sel ? 'selected' : ''}>${esc(c.k)}</option>`).join('');
+function openMgr(k){ fn.mgr = k; drawMgr(); $('fnMgr').classList.add('open'); }
+function drawMgr(){
+  if (!fn.mgr) return; const d = load(), k = fn.mgr, B = $('fnMgrBody'), T = $('fnMgrTitle'); let h = '';
+  const armBtn = (m, id) => `<button data-m="${m}" data-id="${id}" class="${fn.armed === id ? 'arm' : ''}">${fn.armed === id ? 'Hapus?' : '<i class="fa-solid fa-trash"></i>'}</button>`;
+  if (k === 'recur'){
+    T.textContent = 'Transaksi berulang';
+    h += '<div class="fn-note">Tagihan atau pemasukan rutin dicatat otomatis tiap bulan pada tanggalnya.</div>';
+    h += d.recur.length ? d.recur.map(r => { const c = meta(r.type, r.cat); return `<div class="fn-tr" style="padding:8px 0"><div class="fn-ic" style="background:${c.c}"><i class="fa-solid ${c.ic}"></i></div><div class="m"><b>${esc(r.cat)} · ${rp(r.amt)}</b><span>Tiap tgl ${r.day} · ${r.type === 'in' ? 'masuk' : 'keluar'} · mulai ${r.start}${r.active ? '' : ' · nonaktif'}</span></div><div class="x"><button data-m="rtog" data-id="${r.id}" aria-label="Aktif/nonaktif"><i class="fa-solid fa-toggle-${r.active ? 'on' : 'off'}"></i></button>${armBtn('rdel', r.id)}</div></div>`; }).join('') : empty('fa-rotate', 'Belum ada transaksi berulang');
+    h += `<label>Tambah baru</label><div class="fn-fr"><select id="mrType"><option value="out">Pengeluaran</option><option value="in">Pemasukan</option></select><input class="fn-txt" id="mrAmt" data-fmt inputmode="numeric" placeholder="Nominal (Rp)"></div>
+      <div class="fn-fr"><select id="mrCat">${catOpts('out')}</select><select id="mrMeth">${METHODS.map(x => `<option>${x}</option>`).join('')}</select></div>
+      <div class="fn-fr"><input class="fn-txt" id="mrDay" type="number" min="1" max="31" placeholder="Tanggal tiap bulan" value="1"><input class="fn-txt" id="mrStart" type="month" value="${ymNow()}"></div>
+      <input class="fn-txt" id="mrNote" maxlength="80" placeholder="Catatan (mis. Kontrakan)" style="margin-top:8px"><div id="fnMgrErr" class="fn-err"></div><button class="fn-save" data-m="radd">Tambah transaksi berulang</button>`;
+  } else if (k === 'goals'){
+    T.textContent = 'Target tabungan';
+    h += '<div class="fn-note">Setoran ke target hanya mencatat progres, tidak mengubah saldo dompet.</div>';
+    h += d.goals.length ? d.goals.map(g => { const p = Math.min(100, g.saved / g.target * 100);
+      return `<div class="fn-goal" style="margin-bottom:10px"><div class="gt"><i class="fa-solid fa-bullseye" style="color:#fa6401"></i><b>${esc(g.name)}</b><span>${Math.round(p)}%</span></div><div class="fn-trk" style="height:10px"><b style="width:${p}%;background:linear-gradient(90deg,#ff8a3d,#fa6401)"></b></div><div class="gs"><span>${rp(g.saved)} / ${rp(g.target)}</span><span>${g.due ? 'Target ' + g.due : ''}</span></div>
+      <div class="fn-fr" style="margin-top:8px;grid-template-columns:1fr auto auto"><input class="fn-txt" data-fmt data-gi="${g.id}" inputmode="numeric" placeholder="Setor (Rp)"><button class="fn-btn navy" data-m="gdep" data-id="${g.id}">Setor</button><div class="x fn-tr" style="padding:0">${armBtn('gdel', g.id)}</div></div></div>`; }).join('') : empty('fa-flag-checkered', 'Belum ada target');
+    h += `<label>Target baru</label><div class="fn-fr"><input class="fn-txt" id="mgName" maxlength="40" placeholder="Nama (mis. Dana darurat)"><input class="fn-txt" id="mgTarget" data-fmt inputmode="numeric" placeholder="Target (Rp)"></div><input class="fn-txt" id="mgDue" type="month" style="margin-top:8px"><div id="fnMgrErr" class="fn-err"></div><button class="fn-save" data-m="gadd">Buat target</button>`;
+  } else if (k === 'wallet'){
+    T.textContent = 'Saldo awal dompet';
+    h += '<div class="fn-note">Isi uang yang sudah kamu miliki di tiap dompet sebelum mulai mencatat. Saldo dompet = saldo awal + semua transaksi.</div>';
+    h += METHODS.map(m => `<div class="fn-bi"><div class="fn-ic" style="background:#12275a"><i class="fa-solid ${WICON[m]}"></i></div><span>${m}</span><input data-fmt data-wo="${m}" inputmode="numeric" placeholder="0" value="${d.open[m] ? (+d.open[m]).toLocaleString('id-ID') : ''}"></div>`).join('');
+    h += '<button class="fn-save" data-m="wsave">Simpan saldo awal</button>';
+  } else if (k === 'backup'){
+    T.textContent = 'Cadangan & pulihkan';
+    const dates = d.tx.map(t => t.date).sort();
+    h += `<div class="fn-note">${d.tx.length} transaksi${dates.length ? ' · ' + fmtD(dates[0]) + ' s/d ' + fmtD(dates[dates.length - 1]) : ''}. Data hanya tersimpan di browser perangkat ini, jadi cadangkan secara berkala.</div>
+      <button class="fn-save" data-m="bexp" style="margin-top:6px"><i class="fa-solid fa-cloud-arrow-down"></i> Unduh cadangan (.json)</button>
+      <button class="fn-btn" data-m="bimp" style="width:100%;height:50px;margin-top:10px"><i class="fa-solid fa-cloud-arrow-up"></i> Pulihkan dari file cadangan</button>
+      <div style="font-size:11px;color:#64748b;margin-top:8px">Pemulihan bersifat menggabungkan: transaksi yang sudah ada tidak diganti dan tidak diduplikasi.</div>`;
+  }
+  B.innerHTML = h;
+}
+function armDel(id){ clearTimeout(fn.armT); fn.armed = id; fn.armT = setTimeout(() => { fn.armed = null; drawMgr(); }, 3500); drawMgr(); }
+function mgrAct(act, el){
+  const d = load(), id = el.dataset.id, err = m => { const e = $('fnMgrErr'); if (e) e.textContent = m; };
+  if (act === 'radd'){
+    const amt = numIn($('mrAmt').value), day = Math.min(31, Math.max(1, +$('mrDay').value || 1)); if (!amt) return err('Nominal belum diisi.');
+    d.recur.push({ id:uid(), type:$('mrType').value, amt, cat:$('mrCat').value, method:$('mrMeth').value, note:$('mrNote').value.trim(), day, start:$('mrStart').value || ymNow(), active:true, skip:[] });
+    save(); applyRecurring(); drawMgr(); render(); note('success', 'Transaksi berulang ditambahkan');
+  } else if (act === 'rtog'){ const r = d.recur.find(z => z.id === id); if (r){ r.active = !r.active; save(); drawMgr(); render(); } }
+  else if (act === 'rdel'){ if (fn.armed !== id) return armDel(id); fn.armed = null; d.recur = d.recur.filter(z => z.id !== id); save(); drawMgr(); render(); }
+  else if (act === 'gadd'){
+    const name = $('mgName').value.trim(), target = numIn($('mgTarget').value); if (name.length < 2) return err('Nama target belum diisi.'); if (!target) return err('Nominal target belum diisi.');
+    d.goals.push({ id:uid(), name, target, saved:0, due:$('mgDue').value || '' }); save(); drawMgr(); render(); note('success', 'Target dibuat');
+  } else if (act === 'gdep'){
+    const g = d.goals.find(z => z.id === id), inp = document.querySelector('[data-gi="' + id + '"]'), v = inp ? numIn(inp.value) : 0; if (!g || !v) return note('warning', 'Isi nominal setoran');
+    const was = g.saved >= g.target; g.saved += v; save(); drawMgr(); render(); note('success', 'Setoran ' + rp(v) + ' tercatat'); if (!was && g.saved >= g.target) note('success', 'Target "' + g.name + '" tercapai!');
+  } else if (act === 'gdel'){ if (fn.armed !== id) return armDel(id); fn.armed = null; d.goals = d.goals.filter(z => z.id !== id); save(); drawMgr(); render(); }
+  else if (act === 'wsave'){ const o = {}; document.querySelectorAll('[data-wo]').forEach(i => { const v = numIn(i.value); if (v) o[i.dataset.wo] = v; }); d.open = o; save(); $('fnMgr').classList.remove('open'); render(); note('success', 'Saldo awal disimpan'); }
+  else if (act === 'bexp'){
+    const u = login(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app:'flexoflow-keuangan', v:2, nik:(u && u.nik) || '', exported:new Date().toISOString(), data:d }, null, 1)], { type:'application/json' }));
+    a.download = 'cadangan-keuangan-' + todayISO() + '.json'; document.body.appendChild(a); a.click(); a.remove(); note('success', 'Cadangan diunduh');
+  } else if (act === 'bimp') $('fnFile').click();
+}
+function backupImport(file){
+  const rd = new FileReader();
+  rd.onload = () => { try {
+    const o = JSON.parse(rd.result); if (!o || o.app !== 'flexoflow-keuangan' || !o.data || !Array.isArray(o.data.tx)) throw new Error('format file tidak dikenali');
+    const d = load(), ids = new Set(d.tx.map(t => t.id)); let add = 0;
+    o.data.tx.forEach(t => { if (t && t.id && /^\d{4}-\d{2}-\d{2}$/.test(String(t.date).slice(0, 10)) && t.amt > 0 && (t.type === 'in' || t.type === 'out') && !ids.has(String(t.id))){
+      const r = { id:String(t.id), type:t.type, amt:Math.round(+t.amt), cat:String(t.cat || 'Lainnya').slice(0, 40), date:String(t.date).slice(0, 10), method:String(t.method || 'Tunai').slice(0, 20), note:String(t.note || '').slice(0, 80) }; if (t.src) r.src = String(t.src).slice(0, 60); d.tx.push(r); ids.add(r.id); add++; } });
+    (o.data.recur || []).forEach(r => { if (r && r.id && !d.recur.some(z => z.id === r.id)) d.recur.push(r); });
+    (o.data.goals || []).forEach(g => { if (g && g.id && !d.goals.some(z => z.id === g.id)) d.goals.push(g); });
+    Object.entries(o.data.budgets || {}).forEach(([k, v]) => { if (!d.budgets[k] && +v > 0) d.budgets[k] = +v; });
+    Object.entries(o.data.open || {}).forEach(([k, v]) => { if (!d.open[k] && +v > 0) d.open[k] = +v; });
+    if (!d.goal && o.data.goal) d.goal = +o.data.goal;
+    save(); render(); drawMgr(); note('success', add + ' transaksi dipulihkan');
+  } catch(e){ note('error', 'Gagal memulihkan: ' + e.message); } };
+  rd.readAsText(file);
+}
+async function exportPNG(){
+  if (typeof html2canvas !== 'function') return note('error', 'Pembuat gambar belum siap');
+  const P = periodData(), S = stats(P), { d, y, m, isY, tx } = P; if (!tx.length) return note('warning', 'Belum ada transaksi pada periode ini');
+  const u = login(), who = (u && u.name) || (window.state && state.rekapProfile && state.rekapProfile.name) || 'Pengguna', plabel = isY ? 'Tahun ' + y : MN[m] + ' ' + y;
+  const cats = Object.entries(S.byCat).map(([k, v]) => ({ k, v, c:meta('out', k).c })).sort((a, b) => b.v - a.v).slice(0, 6), cmax = cats[0] ? cats[0].v : 1;
+  const catRows = cats.length ? cats.map(c => `<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#12275a"><span>${esc(c.k)}</span><span>${rp(c.v)} · ${Math.round(c.v / S.out * 100)}%</span></div><div style="height:9px;border-radius:6px;background:#eef1f6;margin-top:5px"><div style="height:9px;border-radius:6px;width:${c.v / cmax * 100}%;background:${c.c}"></div></div></div>`).join('') : '<div style="font-size:12px;color:#94a3b8">Belum ada pengeluaran</div>';
+  const nM = isY ? 12 : 6, ms = []; for (let i = nM - 1; i >= 0; i--){ let mm = (isY ? 11 : m) - i, yy = y; while (mm < 0){ mm += 12; yy--; } ms.push({ y:yy, m:mm }); }
+  const td = ms.map(o => { const t = monthTx(o.y, o.m); return { m:o.m, i:sum(t, 'in'), o:sum(t, 'out') }; }), mx = Math.max(1, ...td.map(z => Math.max(z.i, z.o)));
+  const bars = td.map(z => `<div style="flex:1;text-align:center"><div style="display:flex;gap:3px;align-items:flex-end;justify-content:center;height:120px"><div style="width:14px;height:${Math.max(2, z.i / mx * 118)}px;background:#10b981;border-radius:4px 4px 0 0"></div><div style="width:14px;height:${Math.max(2, z.o / mx * 118)}px;background:#f43f5e;border-radius:4px 4px 0 0"></div></div><div style="font-size:10px;font-weight:700;color:#12275a;margin-top:7px">${MS[z.m]}</div></div>`).join('');
+  const big = tx.filter(t => t.type === 'out').sort((a, b) => b.amt - a.amt).slice(0, 5).map(t => `<div style="display:flex;align-items:center;padding:9px 0;border-bottom:1px solid #eef1f6;font-size:12px"><div style="width:62px;color:#64748b;font-weight:700">${+t.date.slice(8)} ${MS[+t.date.slice(5, 7) - 1]}</div><div style="flex:1;color:#12275a;font-weight:700">${esc(t.cat)}<span style="color:#94a3b8;font-weight:500"> · ${esc(t.note || '—')}</span></div><div style="font-weight:800;color:#e11d48">-${rp(t.amt)}</div></div>`).join('');
+  const kp = (l, v, c) => `<div style="flex:1;background:#fff;border:1.5px solid #e1e7f0;border-radius:16px;padding:16px 16px 14px;box-shadow:0 8px 20px -16px rgba(18,39,90,.5)"><div style="font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#6b7893">${l}</div><div style="font-size:21px;font-weight:800;color:${c};margin-top:8px">${v}</div></div>`;
+  const html = `<div style="font-family:Inter,system-ui,sans-serif;background:#fff;width:900px">
+    <div style="position:relative;overflow:hidden;background:linear-gradient(125deg,#0a1634,#12275a 55%,#1b3a7a);padding:34px 40px 78px"><div style="position:absolute;right:-110px;top:-150px;width:400px;height:400px;border-radius:50%;border:1.5px solid rgba(255,255,255,.09)"></div><div style="position:absolute;left:0;bottom:0;width:100%;height:3px;background:linear-gradient(90deg,#fa6401,rgba(250,100,1,0) 70%)"></div>
+      <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end"><div style="display:flex;gap:18px"><div style="width:4px;border-radius:4px;background:#fa6401"></div><div><div style="font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9fb0d8">Flexoflow Smart Center</div><div style="font-size:32px;font-weight:800;color:#fff;margin-top:8px;letter-spacing:-.02em">Laporan Keuangan</div><div style="font-size:13.5px;color:#c6d2f0;margin-top:6px">${plabel}</div></div></div>
+      <div style="text-align:right"><div style="font-size:17px;font-weight:800;color:#fff">${esc(who)}</div><div style="margin-top:8px;display:inline-block;background:${S.h.col};color:#fff;font-size:11px;font-weight:800;padding:5px 12px;border-radius:999px">Skor ${S.h.score}/100 · ${S.h.label}</div></div></div></div>
+    <div style="padding:0 40px 30px"><div style="display:flex;gap:12px;margin:-46px 0 24px">${kp('Pemasukan', rp(S.inc), '#059669')}${kp('Pengeluaran', rp(S.out), '#e11d48')}${kp('Saldo', rp(S.bal), S.bal < 0 ? '#e11d48' : '#12275a')}${kp('Rasio tabungan', S.inc ? Math.round(S.rate * 100) + '%' : '—', '#12275a')}</div>
+      <div style="display:flex;gap:16px;margin-bottom:22px"><div style="flex:1;border:1.5px solid #e1e7f0;border-radius:16px;padding:18px"><div style="font-size:13.5px;font-weight:800;color:#12275a;margin-bottom:14px">Pengeluaran per kategori</div>${catRows}</div>
+      <div style="flex:1;border:1.5px solid #e1e7f0;border-radius:16px;padding:18px"><div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;color:#12275a;margin-bottom:14px"><span>Arus ${nM} bulan</span><span style="font-size:10.5px;font-weight:700;color:#64748b"><span style="color:#10b981">■</span> Masuk &nbsp;<span style="color:#f43f5e">■</span> Keluar</span></div><div style="display:flex;gap:4px">${bars}</div></div></div>
+      <div style="border:1.5px solid #e1e7f0;border-radius:16px;padding:16px 18px 8px"><div style="font-size:13.5px;font-weight:800;color:#12275a;margin-bottom:4px">Pengeluaran terbesar</div>${big || '<div style="font-size:12px;color:#94a3b8;padding:8px 0">—</div>'}</div>
+      <div style="margin-top:22px;padding-top:12px;border-top:1px solid #e1e7f0;display:flex;justify-content:space-between;font-size:10.5px;color:#8a95ab;line-height:1.6"><div><div style="font-weight:700;color:#55627c">© 2026 PT Flexofast Solusi Indonesia</div><div>Rekap ini dibuat oleh @tyowhydi</div></div><div>Dibuat otomatis · ${new Date().toLocaleString('id-ID')}</div></div></div>
+    <div style="height:8px;background:linear-gradient(90deg,#12275a,#fa6401)"></div></div>`;
+  const off = document.createElement('div'); off.style.cssText = 'position:fixed;left:-99999px;top:0;width:900px;background:#fff'; off.innerHTML = html; document.body.appendChild(off);
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready; await new Promise(r => setTimeout(r, 150));
+    const canvas = await html2canvas(off, { scale:2, backgroundColor:'#ffffff', useCORS:true, width:900, windowWidth:900 }); off.remove();
+    canvas.toBlob(blob => { if (!blob) return note('error', 'Gagal membuat gambar'); const name = 'keuangan-' + (isY ? y : y + '-' + pad(m + 1)) + '.png', rd = new FileReader();
+      rd.onload = () => { if (typeof autoSaveImage === 'function') autoSaveImage(rd.result, blob, name); else { const a = document.createElement('a'); a.href = rd.result; a.download = name; document.body.appendChild(a); a.click(); a.remove(); } }; rd.readAsDataURL(blob); }, 'image/png', 0.95);
+  } catch(e){ off.remove(); note('error', 'Gagal: ' + e.message); }
 }
 
 /* ---------- pasang ke aplikasi ---------- */
@@ -4594,24 +4810,26 @@ function mount(){
       const k = x.closest('#fnSeg button'); if (k){ setKind(k.dataset.kind); return; }
       const c = x.closest('.fn-cat'); if (c){ document.querySelectorAll('#fnCats .fn-cat').forEach(z => z.classList.toggle('on', z === c)); $('fnErr').textContent = ''; return; }
       const q = x.closest('[data-add]'); if (q){ const v = +q.dataset.add; $('fnAmt').value = v ? (numIn($('fnAmt').value) + v).toLocaleString('id-ID') : ''; return; }
-      if (x.closest('#fnSave')) return saveTx(); if (x.closest('#fnBudSave')) return saveBud(); return; }
+      const mg = x.closest('[data-m]'); if (mg) return mgrAct(mg.dataset.m, mg); if (x.closest('#fnSave')) return saveTx(); if (x.closest('#fnBudSave')) return saveBud(); return; }
     const main = x.closest('#fnMain'); if (!main) return;
+    const md = x.closest('[data-md]'); if (md){ fn.mode = md.dataset.md; return render(); }
     const t = x.closest('[data-t]'); if (t){ fn.type = t.dataset.t; return render(); }
     const a = x.closest('[data-a]'); if (!a) return; const act = a.dataset.a;
-    if (act === 'prev' || act === 'next'){ const s = act === 'prev' ? -1 : 1; let mm = fn.ym.m + s, yy = fn.ym.y; if (mm < 0){ mm = 11; yy--; } if (mm > 11){ mm = 0; yy++; } fn.ym = { y:yy, m:mm }; render(); }
+    if (act === 'prev' || act === 'next'){ const s = act === 'prev' ? -1 : 1; if (fn.mode === 'year'){ fn.ym = { y:fn.ym.y + s, m:fn.ym.m }; return render(); } let mm = fn.ym.m + s, yy = fn.ym.y; if (mm < 0){ mm = 11; yy--; } if (mm > 11){ mm = 0; yy++; } fn.ym = { y:yy, m:mm }; render(); }
     else if (act === 'today'){ fn.ym = { y:now0.getFullYear(), m:now0.getMonth() }; render(); }
     else if (act === 'add') openTx(); else if (act === 'budget') openBud(); else if (act === 'salary') importSalary();
     else if (act === 'edit') openTx(a.dataset.id); else if (act === 'del') del(a.dataset.id);
+    else if (act === 'recur' || act === 'goals' || act === 'wallet' || act === 'backup') openMgr(act); else if (act === 'png') exportPNG(); else if (act === 'dup') dupTx(a.dataset.id);
     else if (act === 'xlsx' || act === 'csv') exportData(act);
   });
   document.addEventListener('input', e => {
-    if (e.target.id === 'fnAmt' || e.target.id === 'fnGoal' || e.target.dataset.bk !== undefined) fmtIn(e.target);
+    if (e.target.id === 'fnAmt' || e.target.id === 'fnGoal' || e.target.dataset.bk !== undefined || e.target.dataset.fmt !== undefined) fmtIn(e.target);
     if (e.target.id === 'fnQ'){ fn.q = e.target.value; const l = $('fnList'); if (l) l.innerHTML = listHTML(monthTx(fn.ym.y, fn.ym.m)); }
   });
-  document.addEventListener('change', e => { if (e.target.id === 'fnCat'){ fn.cat = e.target.value; render(); } });
+  document.addEventListener('change', e => { const id = e.target.id; if (id === 'fnCat'){ fn.cat = e.target.value; render(); } else if (id === 'fnSort'){ fn.sort = e.target.value; render(); } else if (id === 'mrType'){ $('mrCat').innerHTML = catOpts(e.target.value); } else if (id === 'fnFile'){ const f = e.target.files[0]; if (f) backupImport(f); e.target.value = ''; } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.fn-ov.open').forEach(o => o.classList.remove('open')); if (e.key === 'Enter' && e.target.id === 'fnAmt'){ e.preventDefault(); saveTx(); } });
   window.addEventListener('ff-login', () => { fn.key = ''; if (!pg.classList.contains('hidden')) render(); });
-  window.ffFin = { add:() => openTx(), export:exportData };
+  window.ffFin = { add:() => openTx(), export:exportData, png:exportPNG };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
