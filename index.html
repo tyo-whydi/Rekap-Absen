@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>try{if(!localStorage.getItem('theme')){localStorage.setItem('theme','dark')}document.documentElement.classList.toggle('dark',localStorage.getItem('theme')==='dark')}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#12275a">
@@ -29,14 +30,19 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
 <script>
 tailwind.config = { theme: { extend: {
-  fontFamily: { sans: ['Inter','system-ui','sans-serif'] },
+  fontFamily: { sans: ['"Plus Jakarta Sans"','Inter','system-ui','sans-serif'], mono: ['"JetBrains Mono"','ui-monospace','monospace'] },
   colors: {
     ink: { 50:'#f7f8f9', 100:'#eceef1', 200:'#dcdfe4', 300:'#c2c7ce', 400:'#8e96a1', 500:'#5f6874', 600:'#464e58', 700:'#363d45', 800:'#1b2d5c', 900:'#12275a' },
-    brand: { navy:'#1c3d7d', navyDark:'#12275a', orange:'#fa6401', orangeDark:'#e25800' }
+    brand: { navy:'#1c3d7d', navyDark:'#12275a', orange:'#fa6401', orangeDark:'#e25800' },
+    obsidian: { 950:'#09090B', 900:'#121215', 800:'#18181B' }
   }
 }}}
 </script>
@@ -614,6 +620,143 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @media print{#ffCmd{display:none!important}}
 </style>
 
+<style id="viral-dev">
+/* ---------- 0. TOKEN ---------- */
+:root{
+  --vz-bg:#09090B; --vz-card:#121215; --vz-card2:#18181B;
+  --vz-line:rgba(255,255,255,.08); --vz-line2:rgba(255,255,255,.14);
+  --vz-em:#10B981; --vz-em-soft:rgba(16,185,129,.14); --vz-em-glow:rgba(16,185,129,.45);
+  --vz-spring:cubic-bezier(.34,1.56,.64,1);
+  --vz-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+/* ---------- 1. TIPOGRAFI (terang + gelap) ---------- */
+html body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* semua angka penting jadi monospace tabular */
+.tabular-nums,.font-mono,[id^="absStat"],[id*="Clock"],[id*="clock"],
+.cal-day .day-num,input[type="date"],input[type="time"],input[type="number"],
+#absSelCount,#absDateLabel{
+  font-family:var(--vz-mono)!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* ---------- 2. DEEP OBSIDIAN + DOT GRID (hanya dark) ---------- */
+html.dark body{
+  background-color:var(--vz-bg)!important;
+  background-image:
+    radial-gradient(900px 480px at 85% -10%,rgba(16,185,129,.09),transparent 60%),
+    radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px)!important;
+  background-size:auto,22px 22px!important;background-attachment:fixed!important}
+/* gambar gudang disembunyikan di dalam aplikasi, tetap tampil di halaman login */
+html.dark:not(.ff-locked) #bgScene{display:none!important}
+
+/* ---------- 3. KARTU = PERMUKAAN OBSIDIAN + SPOTLIGHT HOVER ---------- */
+html.dark .bg-white:not(#reportPreview *){
+  background-color:var(--vz-card)!important;
+  border:1px solid var(--vz-line)!important;
+  border-radius:16px!important;                       /* rounded-2xl */
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 36px -12px rgba(0,0,0,.6)!important;
+  transition:border-color .25s,box-shadow .25s,transform .35s var(--vz-spring)}
+html.dark .bg-white:not(#reportPreview *):hover{
+  border-color:rgba(16,185,129,.32)!important;
+  background-image:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),rgba(16,185,129,.10),transparent 45%)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px rgba(16,185,129,.12),0 18px 44px -14px rgba(16,185,129,.22)!important}
+
+/* ---------- 4. HEADER & TAB: FLOATING FROSTED GLASS ---------- */
+html.dark header.sticky{
+  background:rgba(9,9,11,.70)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
+  border-bottom:1px solid rgba(255,255,255,.10)!important;
+  box-shadow:0 10px 40px -18px rgba(0,0,0,.8)}
+/* OPSIONAL: aktifkan untuk bar melayang bersudut (hapus komentar)
+header.sticky{top:8px!important;margin:8px 10px 0;border-radius:18px;border:1px solid rgba(255,255,255,.10)!important}
+*/
+html.dark #headerTitle{color:#fafafa!important;letter-spacing:-.01em}
+html.dark #headerSub{color:#a1a1aa!important}
+html.dark .tab-btn{color:#a1a1aa!important;transition:color .2s}
+html.dark .tab-btn:hover{color:#fff!important}
+html.dark .tab-btn.active{color:#fff!important}
+html.dark .tab-btn.active::after{
+  background:var(--vz-em)!important;height:2px;
+  box-shadow:0 0 14px 1px var(--vz-em-glow),0 6px 22px var(--vz-em-glow)}
+/* titik "live" berdenyut pada tab aktif */
+.tab-btn.active::before{
+  content:"";position:absolute;top:11px;right:7px;width:6px;height:6px;border-radius:50%;
+  background:var(--vz-em);animation:vzLive 1.9s ease-out infinite}
+@keyframes vzLive{0%{box-shadow:0 0 0 0 rgba(16,185,129,.7)}80%,100%{box-shadow:0 0 0 8px rgba(16,185,129,0)}}
+
+/* ---------- 5. BENTO GRID STATISTIK (Total, Masuk, OFF, Malam, PKL) ---------- */
+section.grid:has(>div>#absStatTotal){gap:10px}
+section.grid:has(>div>#absStatTotal)>div{
+  position:relative;overflow:hidden;padding:14px 16px;min-height:92px;
+  display:flex;flex-direction:column;justify-content:space-between}
+section.grid:has(>div>#absStatTotal)>div>p:first-child{
+  font-size:10px!important;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:#a1a1aa}
+section.grid:has(>div>#absStatTotal)>div>p:last-child{
+  font-size:clamp(26px,6vw,36px)!important;font-weight:700;line-height:1;letter-spacing:-.05em}
+@media(min-width:768px){
+  section.grid:has(>div>#absStatTotal){grid-template-columns:repeat(6,minmax(0,1fr))}
+  section.grid:has(>div>#absStatTotal)>div:first-child{grid-column:span 2}   /* Total = kartu besar */
+}
+/* cahaya aksen halus di pojok tiap kartu statistik */
+section.grid:has(>div>#absStatTotal)>div::after{
+  content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,var(--glow,rgba(16,185,129,.18)),transparent 70%);pointer-events:none}
+section.grid:has(>div>#absStatOff)>div:nth-child(3){--glow:rgba(244,63,94,.18)}
+section.grid:has(>div>#absStatMalam)>div:nth-child(4){--glow:rgba(99,102,241,.2)}
+section.grid:has(>div>#absStatPkl)>div:nth-child(5){--glow:rgba(245,158,11,.18)}
+html.dark #absStatTotal{color:#fafafa!important}
+html.dark #absStatMasuk{color:#34d399!important}
+
+/* ---------- 6. QUICK ADD = PILL CHIP TAKTIL ---------- */
+#absQuickPanel>*{
+  border-radius:999px!important;transition:transform .3s var(--vz-spring),background .2s,border-color .2s}
+#absQuickPanel>*:active{transform:scale(.93)}
+html.dark #absQuickPanel>*{background:var(--vz-card2)!important;border:1px solid var(--vz-line2)!important;color:#e4e4e7!important}
+html.dark #absQuickPanel>*:hover{border-color:var(--vz-em)!important;background:var(--vz-em-soft)!important;transform:translateY(-1px)}
+
+/* ---------- 7. TABEL JADWAL ---------- */
+html.dark tbody tr{transition:background .15s}
+html.dark tbody tr:hover td{background:rgba(255,255,255,.035)!important}
+html.dark thead th{background:#0e0e11!important;color:#a1a1aa!important;
+  font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--vz-line)!important}
+
+/* ---------- 8. KALENDER (bulan & kehadiran) ---------- */
+.cal-day{border-radius:12px!important;transition:transform .3s var(--vz-spring),box-shadow .25s,border-color .25s}
+.cal-day:hover{transform:translateY(-2px) scale(1.03)}
+.cal-day.selected{
+  border-color:var(--vz-em)!important;transform:translateY(-2px) scale(1.04);
+  box-shadow:0 0 0 2px var(--vz-em),0 0 26px var(--vz-em-glow)!important}    /* ring menyala */
+html.dark .cal-day{background:var(--vz-card)!important;border:1px solid var(--vz-line)!important}
+html.dark .cal-day.is-weekend{background:#0e0e11!important}
+/* gradasi emerald untuk hari hadir */
+html.dark .cal-day[data-status="Masuk"]{
+  background:linear-gradient(160deg,rgba(16,185,129,.22),rgba(16,185,129,.04) 70%),var(--vz-card)!important;
+  border-color:rgba(16,185,129,.28)!important}
+html.dark .cal-day[data-status="Sakit"]{background:linear-gradient(160deg,rgba(244,63,94,.16),transparent 70%),var(--vz-card)!important}
+html.dark .cal-day[data-status="Cuti"]{background:linear-gradient(160deg,rgba(139,92,246,.18),transparent 70%),var(--vz-card)!important}
+html.dark .cal-day[data-status="Absen"]{background:linear-gradient(160deg,rgba(225,29,72,.2),transparent 70%),var(--vz-card)!important}
+html.dark .cal-day[data-status="Masuk"] .day-status{color:#6ee7b7!important}
+
+/* ---------- 9. INPUT MODERN ---------- */
+html.dark input:not(.cell-input):not([type=checkbox]):not([type=radio]),
+html.dark select,html.dark textarea{
+  background:rgba(24,24,27,.8)!important;border:1px solid var(--vz-line2)!important;color:#fafafa!important;
+  border-radius:12px;transition:border-color .2s,box-shadow .2s}
+html.dark input:not(.cell-input):focus,html.dark select:focus,html.dark textarea:focus{
+  outline:0!important;border-color:var(--vz-em)!important;box-shadow:0 0 0 3px var(--vz-em-soft)!important}
+
+/* ---------- 10. MODAL: BLUR + SCALE/FADE ---------- */
+#ffAuditModal,#ffCmd,.fn-ov{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.dark #ffAuditModal,html.dark #ffCmd,html.dark .fn-ov{background:rgba(0,0,0,.62)!important}
+#ffAuditModal.open>*,#ffCmd.open>*{animation:vzPop .32s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes vzPop{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
+html.dark #ffCmdBox,html.dark #ffAuditCard{background:var(--vz-card)!important;border:1px solid var(--vz-line2)}
+
+/* ---------- 11. SCROLLBAR & SELEKSI ---------- */
+html.dark ::-webkit-scrollbar{width:10px;height:10px}
+html.dark ::-webkit-scrollbar-thumb{background:#27272a;border-radius:8px;border:2px solid var(--vz-bg)}
+html.dark ::selection{background:rgba(16,185,129,.35)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 
 <body class="text-ink-800 min-h-screen flex flex-col">
@@ -4962,5 +5105,15 @@ try{const pv=document.getElementById('reportPreview');if(pv&&pv.innerHTML.trim()
   #ffUpgradeDock{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 }
 </style>
+<script id="viral-dev-js">
+/* Spotlight: kirim posisi kursor ke kartu (hanya CSS variable, tidak menyentuh logika aplikasi) */
+document.addEventListener('pointermove',function(e){
+  var c=e.target.closest&&e.target.closest('.bg-white');
+  if(!c||c.closest('#reportPreview'))return;
+  var r=c.getBoundingClientRect();
+  c.style.setProperty('--mx',(e.clientX-r.left)+'px');
+  c.style.setProperty('--my',(e.clientY-r.top)+'px');
+},{passive:true});
+</script>
 </body>
 </html>
