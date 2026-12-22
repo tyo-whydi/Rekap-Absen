@@ -757,6 +757,53 @@ html.dark ::-webkit-scrollbar-thumb{background:#27272a;border-radius:8px;border:
 html.dark ::selection{background:rgba(16,185,129,.35)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<!-- Tempel tepat SEBELUM </head>, setelah <style id="viral-dev"> -->
+<style id="viral-dev-2">
+/* ===== HEADER: bar melayang frosted ===== */
+html.dark header.sticky{top:8px;margin:8px 10px 0;border-radius:18px;
+  background:rgba(9,9,11,.70)!important;border:1px solid rgba(255,255,255,.10)!important}
+html.dark #absBulkBar{top:70px}
+@media(min-width:768px){html.dark #absBulkBar{top:124px}}
+
+/* ===== BENTO: garis aksen di kartu Total ===== */
+html.dark section.grid>div:has(>#absStatTotal){
+  border-color:rgba(16,185,129,.28)!important;
+  background-image:linear-gradient(150deg,rgba(16,185,129,.16),transparent 55%)!important}
+/* kotak statistik Rekap Pribadi */
+html.dark div:has(>#rkStatHadir),html.dark div:has(>#rkStatOff),html.dark div:has(>#rkStatAbsen){
+  background:#18181B!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px}
+#rkStatHadir,#rkStatOff,#rkStatAbsen,#rkStatOT,#rkStatTotal,#rkStatAvgOT,#rkStatStreak,#rkStatEfektif{
+  font-family:var(--vz-mono);font-variant-numeric:tabular-nums}
+
+/* ===== KALENDER BULAN (.mc) ===== */
+#absMonthGrid .mc{border-radius:12px;transition:transform .25s var(--vz-spring),box-shadow .2s}
+#absMonthGrid .mc:hover{transform:translateY(-2px)}
+#absMonthGrid .mc-d,#absMonthGrid .mc-n{font-family:var(--vz-mono);font-variant-numeric:tabular-nums}
+html.dark #absMonthGrid .mc{border:1px solid rgba(255,255,255,.08);color:#f4f4f5}
+html.dark #absMonthGrid .mc.empty{border-style:dashed}
+#absMonthGrid .mc.sel{border-color:#10B981!important;
+  box-shadow:0 0 0 2px #10B981,0 0 22px rgba(16,185,129,.45)}
+
+/* ===== SLIP GAJI di layar: gaya struk digital ===== */
+#rkPayBreakdown{font-family:var(--vz-mono);font-variant-numeric:tabular-nums;font-size:12px;
+  padding:14px;border-radius:16px;border:1px dashed rgba(120,120,130,.4)}
+html.dark #rkPayBreakdown{background:linear-gradient(180deg,rgba(16,185,129,.08),transparent 40%),#0e0e11}
+
+/* ===== BADGE neon lembut ===== */
+html.dark main span.bg-emerald-100{background:rgba(16,185,129,.14)!important;color:#6ee7b7!important}
+html.dark main span.bg-amber-100{background:rgba(245,158,11,.14)!important;color:#fcd34d!important}
+html.dark main span.bg-violet-100{background:rgba(99,102,241,.18)!important;color:#a5b4fc!important}
+
+/* ===== MODAL Master Data & Preview Laporan ===== */
+#masterModal>.absolute,#reportModal>.absolute{
+  background:rgba(0,0,0,.65)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#masterModal:not(.hidden)>.relative>div,#reportModal:not(.hidden)>.relative>div{
+  animation:vzPop .3s cubic-bezier(.2,.9,.3,1.1) backwards}
+/* kartu modal tidak ikut efek hover */
+#masterModal .bg-white:hover,#reportModal .bg-white:hover{transform:none}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 
 <body class="text-ink-800 min-h-screen flex flex-col">
@@ -5114,6 +5161,72 @@ document.addEventListener('pointermove',function(e){
   c.style.setProperty('--mx',(e.clientX-r.left)+'px');
   c.style.setProperty('--my',(e.clientY-r.top)+'px');
 },{passive:true});
+</script>
+<style id="ff-a11y-tokens">
+:root{--font-ui:"Plus Jakarta Sans",system-ui,sans-serif;--font-num:"JetBrains Mono",ui-monospace,monospace;
+--action:#047857;--warn:#b45309;--muted:#5f6874;--r-md:12px;--z-toast:120}
+.lg-field input,.fn-sheet input,.fn-sheet select,.fn-sheet button,#ffCmdIn{font-family:var(--font-ui)!important}
+html:not(.dark) .text-ink-400{color:var(--muted)!important}
+.status-pill.active[data-status="Masuk"]{background-color:var(--action)!important;border-color:var(--action)!important}
+html:not(.dark) .bg-orange-50.text-brand-orange{color:#a84300!important}
+#toastWrap .bg-emerald-600{background:var(--action)!important}
+#toastWrap .bg-amber-500{background:var(--warn)!important}
+#toastWrap .bg-sky-600{background:#0369a1!important}
+#ffIdleWarn{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;z-index:var(--z-toast);
+display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r-md);background:#18181b;color:#fff;border:1px solid #f59e0b;font:600 13px var(--font-ui)}
+#ffIdleWarn[hidden]{display:none}
+#ffIdleWarn button{min-height:44px;padding:0 14px;border-radius:10px;background:#10b981;color:#052e22;font-weight:700;white-space:nowrap}
+</style>
+<div id="ffIdleWarn" role="alert" hidden><span>Sesi akan berakhir sebentar lagi karena tidak aktif.</span><button type="button">Tetap masuk</button></div>
+<script id="ff-a11y">
+(function(){
+const $=id=>document.getElementById(id);
+const L={absDateInput:'Tanggal jadwal',absSearchDesk:'Cari karyawan',absSearchMob:'Cari karyawan',absFilterCatDesk:'Filter kategori',absFilterCatMob:'Filter kategori',
+absBulkShift:'Shift untuk yang dipilih',absBulkBreak:'Jam istirahat untuk yang dipilih',absSortSelect:'Urutkan jadwal',absRowSearch:'Cari di jadwal',
+rkInpName:'Nama',rkInpCompany:'Perusahaan',rkInpPosition:'Jabatan',rkInpNip:'NIK atau NIP',rkSelMonth:'Bulan',rkSelYear:'Tahun',rkRangeEnd:'Sampai tanggal',rkDetailNote:'Catatan hari ini',
+payDaily:'Upah harian',payOt:'Upah lembur',payAttend:'Tunjangan kehadiran',payPosition:'Tunjangan jabatan',payEventRate:'Tarif event',payEventDays:'Jumlah hari event',payEventStart:'Tanggal mulai event',
+empNIK:'NIK karyawan',empNama:'Nama karyawan',empTask:'Tugas',empSub:'Sub bagian',empGroup:'Grup',empShift:'Shift',empBreak:'Jam istirahat'};
+for(const id in L){const e=$(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',L[id])}
+const B={'absShiftDay(-1)':'Hari sebelumnya','absShiftDay(1)':'Hari berikutnya','rkShiftMonth(-1)':'Bulan sebelumnya','rkShiftMonth(1)':'Bulan berikutnya',
+'rkAdjustOT(-0.5)':'Kurangi lembur setengah jam','rkAdjustOT(0.5)':'Tambah lembur setengah jam','absCloseMaster()':'Tutup','closeReport()':'Tutup','closeCapturePreview()':'Tutup'};
+document.querySelectorAll('button[onclick]').forEach(b=>{const n=B[b.getAttribute('onclick')];if(n&&!b.textContent.trim())b.setAttribute('aria-label',n)});
+$('capImg')&&($('capImg').alt='Pratinjau gambar laporan');
+const t=$('toastWrap');if(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')}
+
+/* tab aktif dan panel buka/tutup */
+const tabs=['tabAbsensi','tabRekap'].map($).filter(Boolean);
+const syncTabs=()=>tabs.forEach(b=>b.classList.contains('active')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+tabs.forEach(b=>new MutationObserver(syncTabs).observe(b,{attributeFilter:['class']}));syncTabs();
+[['quickBody','md:block'],['absMonthBody']].forEach(([id])=>{const p=$(id);if(!p)return;
+ let h=p.previousElementSibling;const c=h&&(h.matches('button,[onclick]')?h:h.querySelector('button,[onclick]'));if(!c)return;
+ const s=()=>c.setAttribute('aria-expanded',getComputedStyle(p).display!=='none');new MutationObserver(s).observe(p,{attributeFilter:['class']});s()});
+
+/* dialog: peran, fokus, Tab terkunci, Escape */
+const F='button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])';
+[['masterModal','Master data',e=>!e.classList.contains('hidden'),'absCloseMaster'],
+ ['reportModal','Preview laporan',e=>!e.classList.contains('hidden'),'closeReport'],
+ ['rkDetailPanel','Detail kehadiran',e=>e.classList.contains('open'),'rkCloseSheet']].forEach(([id,name,isOpen,close])=>{
+ const m=$(id);if(!m)return;let was=false,back=null;
+ const list=()=>[...m.querySelectorAll(F)].filter(x=>!x.disabled&&x.offsetParent);
+ new MutationObserver(()=>{const o=isOpen(m);if(o===was)return;was=o;
+  if(o){back=document.activeElement;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',name);
+   setTimeout(()=>{const f=list()[0];f&&!m.contains(document.activeElement)&&f.focus()},80)}
+  else{m.removeAttribute('role');m.removeAttribute('aria-modal');back&&back.focus&&back.focus()}
+ }).observe(m,{attributeFilter:['class']});
+ m.addEventListener('keydown',e=>{if(!was)return;
+  if(e.key==='Escape')setTimeout(()=>{isOpen(m)&&window[close]&&window[close]()},0);
+  if(e.key!=='Tab')return;const l=list();if(!l.length)return;const a=l[0],z=l[l.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+  else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+});
+
+/* peringatan 2 menit sebelum logout otomatis (batas asli 30 menit) */
+const w=$('ffIdleWarn');
+const chk=()=>{const last=+localStorage.getItem('ff_last')||0,age=Date.now()-last;
+ w.hidden=document.documentElement.classList.contains('ff-locked')||!last||age<28*60000||age>30*60000};
+setInterval(chk,10000);
+w.querySelector('button').onclick=()=>{localStorage.setItem('ff_last',Date.now());w.hidden=true};
+})();
 </script>
 </body>
 </html>
