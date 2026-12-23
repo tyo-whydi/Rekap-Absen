@@ -5228,5 +5228,86 @@ setInterval(chk,10000);
 w.querySelector('button').onclick=()=>{localStorage.setItem('ff_last',Date.now());w.hidden=true};
 })();
 </script>
+<style id="ff-3d">
+/* kartu statistik: miring mengikuti kursor */
+.ff3d{transform-style:preserve-3d;will-change:transform;transition:transform .2s ease-out,box-shadow .2s!important;
+ box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 0 rgba(3,10,30,.22),0 18px 30px -12px rgba(3,10,30,.45)!important}
+.ff3d>*{transform:translateZ(22px)}
+/* panel: efek tebal */
+main .bg-white:not(.ff3d){box-shadow:0 5px 0 rgba(3,10,30,.14),0 22px 40px -22px rgba(3,10,30,.5)!important}
+/* tanggal: tombol timbul */
+#absMonthGrid .mc:not(.empty){box-shadow:0 4px 0 rgba(3,10,30,.28)}
+#absMonthGrid .mc:not(.empty):hover{transform:translateY(-4px);box-shadow:0 8px 0 rgba(3,10,30,.22),0 14px 20px -8px rgba(3,10,30,.5)}
+#absMonthGrid .mc:not(.empty):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(3,10,30,.28)}
+#absMonthGrid .mc.sel{box-shadow:0 0 0 2px #10b981,0 5px 0 #047857,0 14px 24px -8px rgba(16,185,129,.6)!important}
+/* tombol utama ditekan */
+main button.bg-emerald-600,main button.bg-brand-navy,main button.bg-brand-orange{box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .1s,box-shadow .1s}
+main button.bg-emerald-600:active,main button.bg-brand-navy:active,main button.bg-brand-orange:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+/* lantai grid perspektif */
+#ffFloor{position:fixed;left:-50%;right:-50%;bottom:0;height:42vh;pointer-events:none;z-index:0;opacity:.22;
+ background:linear-gradient(#10b981 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#10b981 1px,transparent 1px) 0 0/48px 48px;
+ transform:perspective(420px) rotateX(62deg);transform-origin:bottom;
+ -webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);animation:ffFloor 3s linear infinite}
+html:not(.dark) #ffFloor{opacity:.12}
+@keyframes ffFloor{to{background-position:0 48px,0 0}}
+@media(prefers-reduced-motion:reduce){#ffFloor{animation:none}.ff3d{transform:none!important}}
+@media print{#ffFloor{display:none}}
+</style>
+<div id="ffFloor" aria-hidden="true"></div>
+<script id="ff-3d-js">
+(function(){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const cards=new Set();
+['absStatTotal','absStatMasuk','absStatOff','absStatMalam','absStatPkl','rkStatHadir','rkStatOff','rkStatAbsen','rkStatOT','rkStatTotal'].forEach(id=>{
+ const c=document.getElementById(id)?.parentElement;if(c)cards.add(c)});
+cards.forEach(c=>{c.classList.add('ff3d');
+ const move=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  c.style.transform=`perspective(700px) rotateX(${-y*14}deg) rotateY(${x*14}deg) translateY(-4px)`};
+ const off=()=>c.style.transform='';
+ c.addEventListener('pointermove',move);c.addEventListener('pointerdown',move);
+ ['pointerleave','pointerup','pointercancel'].forEach(n=>c.addEventListener(n,off));
+});
+})();
+</script>
+<style id="ff-scene-css">
+#ffScene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;mix-blend-mode:screen;opacity:.75}
+html:not(.dark) #ffScene{mix-blend-mode:multiply;opacity:.4}
+html.ff-locked body>#ffScene#ffScene#ffScene{display:block!important;visibility:visible!important}
+@media print{#ffScene{display:none}}
+</style>
+<canvas id="ffScene" aria-hidden="true" data-html2canvas-ignore></canvas>
+<script id="ff-scene-js">
+(function(){
+const c=document.getElementById('ffScene'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const t=(1+Math.sqrt(5))/2;
+const ico=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(v=>v.map(n=>n/1.9));
+const cube=[];for(const a of[-1,1])for(const b of[-1,1])for(const d of[-1,1])cube.push([a*.62,b*.62,d*.62]);
+const edges=v=>{const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);let m=9;v.forEach((a,i)=>v.forEach((b,j)=>{if(i<j)m=Math.min(m,d(a,b))}));
+ const e=[];v.forEach((a,i)=>v.forEach((b,j)=>{if(i<j&&d(a,b)<m*1.05)e.push([i,j])}));return e};
+/* posisi x,y (0..1), ukuran, bentuk, warna */
+const O=[[.10,.30,.13,ico,'16,185,129'],[.90,.24,.10,cube,'99,102,241'],[.86,.76,.15,ico,'250,100,1'],[.12,.82,.09,cube,'16,185,129']]
+ .map(([px,py,s,v,col],i)=>({px,py,s,v,col,e:edges(v),p:i*1.7}));
+let W,H,mx=0,my=0;
+const size=()=>{const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0)};
+addEventListener('resize',()=>{size();still&&draw(0)});size();
+addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5},{passive:true});
+function draw(ms){
+ const T=ms/1000;x.clearRect(0,0,W,H);
+ O.forEach(o=>{
+  const a=T*.35+o.p+mx*2,b=T*.23+o.p+my*2,R=o.s*Math.max(Math.min(W,H),420);
+  const cx=o.px*W-mx*60,cy=o.py*H-my*60+Math.sin(T+o.p)*14;
+  const P=o.v.map(([X,Y,Z])=>{const x1=X*Math.cos(a)-Z*Math.sin(a),z1=X*Math.sin(a)+Z*Math.cos(a),y2=Y*Math.cos(b)-z1*Math.sin(b),z2=Y*Math.sin(b)+z1*Math.cos(b),f=3/(3+z2);return[cx+x1*R*f,cy+y2*R*f,z2]});
+  o.e.forEach(([i,j])=>{const d=(P[i][2]+P[j][2])/2,al=Math.max(.15,.65-d*.5);x.strokeStyle=`rgba(${o.col},${al})`;x.lineWidth=1+al*1.6;x.beginPath();x.moveTo(P[i][0],P[i][1]);x.lineTo(P[j][0],P[j][1]);x.stroke()});
+  P.forEach(q=>{x.fillStyle=`rgba(${o.col},.9)`;x.beginPath();x.arc(q[0],q[1],2.4-q[2],0,7);x.fill()});
+ });
+}
+if(still)draw(0);else(function loop(ms){document.hidden||draw(ms||0);requestAnimationFrame(loop)})();
+/* kartu login miring 3D */
+const L=document.getElementById('ffLogin'),card=L&&(L.querySelector('form')||L.firstElementChild);
+if(card&&!still){card.style.transition='transform .2s ease-out';
+ L.addEventListener('pointermove',e=>{card.style.transform=`perspective(900px) rotateY(${(e.clientX/W-.5)*18}deg) rotateX(${-(e.clientY/H-.5)*18}deg)`});
+ L.addEventListener('pointerleave',()=>card.style.transform='');}
+})();
+</script>
 </body>
 </html>
