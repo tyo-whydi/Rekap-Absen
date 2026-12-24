@@ -757,7 +757,6 @@ html.dark ::-webkit-scrollbar-thumb{background:#27272a;border-radius:8px;border:
 html.dark ::selection{background:rgba(16,185,129,.35)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<!-- Tempel tepat SEBELUM </head>, setelah <style id="viral-dev"> -->
 <style id="viral-dev-2">
 /* ===== HEADER: bar melayang frosted ===== */
 html.dark header.sticky{top:8px;margin:8px 10px 0;border-radius:18px;
@@ -3060,7 +3059,7 @@ function buildSlipHTML(){
   const info = [['Nama', p.name], ['NIP', p.nip], ['Jabatan', p.position], ['Perusahaan', p.company]]
     .map(([k, v]) => `<div><div style="font-size:9.5px;font-weight:700;letter-spacing:.07em;color:#94a3b8;text-transform:uppercase;">${k}</div><div style="font-size:13px;font-weight:700;color:#0f172a;margin-top:3px;">${esc(v || '-')}</div></div>`).join('');
   return `
-    <div style="font-family:Inter,system-ui,sans-serif;background:#fff;width:800px;">
+    <div style="font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;background:#fff;width:800px;">
       ${rptBand('PT Flexofast Solusi Indonesia', 'Slip Gaji', `${MONTH_NAMES[month]} ${year} · ${perLabel}`, '',
         `<div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#b9c6e8;text-transform:uppercase;">Total diterima</div><div style="font-size:26px;font-weight:800;color:#fff;margin-top:4px;">${IDR(r.total)}</div>`)}
       <div style="padding:0 32px 30px;">
@@ -3184,41 +3183,36 @@ function downloadBlob(content, filename, mime){
 /* ========== FOTO LAPORAN (Rekap Pribadi & Absensi) ========== */
 function rptBand(titleSmall, title, subtitle, extraSub, rightHTML){
   const logo = document.querySelector('.brand-logo')?.src || '';
-  return `<div style="position:relative;overflow:hidden;background:linear-gradient(135deg,#0e1f4a 0%,#12275a 45%,#1c3d7d 100%);border-top:6px solid #fa6401;padding:28px 36px 84px;display:flex;justify-content:space-between;align-items:center;">
-      <div style="position:absolute;right:-70px;top:-110px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.06);"></div>
-      <div style="position:absolute;right:120px;top:40px;width:160px;height:160px;border-radius:50%;background:rgba(250,100,1,.10);"></div>
-      <div style="position:absolute;left:-60px;bottom:-120px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.05);"></div>
-      <div style="position:relative;display:flex;align-items:center;gap:20px;">
-        ${logo ? `<div style="background:#fff;border-radius:16px;padding:11px 18px;display:flex;align-items:center;"><img src="${logo}" style="height:42px;width:auto;display:block;"></div>` : ''}
+  return `<div style="height:12px;background:linear-gradient(90deg,#12275a,#1c3d7d 55%,#fa6401);"></div>
+    <div style="position:relative;overflow:hidden;background:linear-gradient(125deg,#0a1634 0%,#12275a 55%,#1c3d7d 100%);padding:34px 36px 84px;display:flex;justify-content:space-between;align-items:center;gap:20px;">
+      <div style="position:absolute;right:-90px;top:-170px;width:420px;height:420px;border-radius:50%;border:1.5px solid rgba(255,255,255,.08);"></div>
+      <div style="position:relative;display:flex;gap:18px;"><div style="width:4px;border-radius:4px;background:#fa6401;"></div>
         <div>
-          <div style="font-size:10.5px;font-weight:700;letter-spacing:.12em;color:#b9c6e8;text-transform:uppercase;">${titleSmall}</div>
-          <div style="font-size:28px;font-weight:800;color:#fff;margin-top:5px;letter-spacing:-.01em;">${title}</div>
-          <div style="font-size:12.5px;color:#d5def5;margin-top:3px;">${subtitle}</div>
-          ${extraSub ? `<div style="font-size:11.5px;font-weight:700;color:#fbbf24;margin-top:4px;">${extraSub}</div>` : ''}
-        </div>
-      </div>
+          <div style="display:flex;align-items:center;gap:12px;">${logo ? `<div style="background:#fff;border-radius:10px;padding:8px 14px;"><img src="${logo}" style="height:28px;width:auto;display:block;"></div>` : ''}<div style="font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#9fb0d8;text-transform:uppercase;">${titleSmall}</div></div>
+          <div style="font-size:34px;font-weight:800;color:#fff;margin-top:12px;letter-spacing:-.02em;">${title}</div>
+          <div style="font-size:13px;color:#c6d2f0;margin-top:4px;">${subtitle}</div>
+          ${extraSub ? `<div style="font-size:11.5px;font-weight:700;color:#ffa45c;margin-top:4px;">${extraSub}</div>` : ''}
+        </div></div>
       <div style="position:relative;text-align:right;">${rightHTML}</div>
     </div>`;
 }
 const rptPanel = (title, right, inner, style) => `<div style="background:#fff;border:1.5px solid #d9e0ec;border-radius:16px;padding:16px 18px;${style || ''}">
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;"><div style="font-size:12.5px;font-weight:800;color:#12275a;">${title}</div><div style="font-size:11px;font-weight:600;color:#64748b;">${right || ''}</div></div>${inner}</div>`;
 const rptFooter = left => `<div style="margin-top:24px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:10px;color:#94a3b8;display:flex;justify-content:space-between;"><span>${left}</span><span>by @tyowhydi</span></div>`;
-const rptBottomBar = '<div style="height:7px;background:linear-gradient(90deg,#12275a 0%,#1c3d7d 55%,#fa6401 100%);"></div>';
+const rptBottomBar = '<div style="height:8px;background:linear-gradient(90deg,#fa6401,#1c3d7d,#12275a);"></div>';
 
 function rptRing(pct){
   const R = 38, C = 2 * Math.PI * R, dash = (C * pct / 100).toFixed(1);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92" viewBox="0 0 92 92" style="display:block;flex-shrink:0;"><circle cx="46" cy="46" r="${R}" fill="none" stroke="#e8ecf3" stroke-width="10"/><circle cx="46" cy="46" r="${R}" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round" stroke-dasharray="${dash} ${C.toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" font-family="Inter,Arial,Helvetica,sans-serif" font-size="19" font-weight="800" fill="#12275a">${pct}%</text></svg>`;
 }
 function rptCard(label, val, unit, color, unitColor, bar){
-  return `<div style="position:relative;background:#fff;border:1.5px solid #d9e0ec;border-radius:14px;padding:18px 16px 14px;overflow:hidden;">
-    <div style="position:absolute;top:0;left:0;right:0;height:4px;background:${bar};"></div>
-    <div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${color};">${label}</div>
-    <div style="font-size:28px;font-weight:800;color:${color};margin-top:8px;line-height:1.1;">${val}<span style="font-size:11px;font-weight:600;margin-left:4px;color:${unitColor};">${unit}</span></div>
+  return `<div style="position:relative;background:#fff;border:1.5px solid #e1e7f0;border-radius:16px;padding:16px 18px;">
+    <div style="width:26px;height:4px;border-radius:4px;background:${bar};"></div>
+    <div style="font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#66738c;margin-top:10px;">${label}</div>
+    <div style="margin-top:4px;"><span style="font-size:28px;font-weight:800;color:${color};">${val}</span> <span style="font-size:11px;font-weight:700;color:#8a95ab;">${unit}</span></div>
   </div>`;
 }
-const rptRingCard = (pct, label, big, small) => `<div style="position:relative;display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid #d9e0ec;border-radius:14px;padding:14px 16px;">${rptRing(pct)}<div><div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748b;">${label}</div><div style="font-size:15px;font-weight:800;color:#12275a;margin-top:6px;">${big}</div><div style="font-size:11px;color:#64748b;margin-top:2px;">${small}</div></div></div>`;
-
-/* ---------- Rekap Pribadi ---------- */
+const rptRingCard = (pct, label, big, small) => `<div style="position:relative;background:#12275a;border:1.5px solid #fa6401;border-radius:16px;padding:16px 22px;color:#fff;"><div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9fb0d8;">${label}</div><div style="font-size:36px;font-weight:800;margin-top:4px;">${pct}%</div><div style="font-size:11.5px;color:#c6d2f0;">${big} ${small}</div></div>`;
 function buildReportHTML(){
   const { year, month } = state.rekapCurrent;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -3410,7 +3404,7 @@ function buildScheduleHTML(iso, data, opts){
   const taskHTML = tlist.length ? tlist.map(([t, n]) => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="width:118px;font-size:10.5px;color:#334155;white-space:nowrap;overflow:hidden;">${esc(t.length > 17 ? t.slice(0, 16) + '…' : t)}</div><div style="flex:1;height:8px;background:#e8ecf3;border-radius:4px;overflow:hidden;"><div style="width:${Math.round(n / tmax * 100)}%;height:100%;background:linear-gradient(90deg,#1c3d7d,#3a62a8);"></div></div><div style="width:22px;text-align:right;font-size:11px;font-weight:800;color:#12275a;">${n}</div></div>`).join('') : '<div style="font-size:12px;color:#94a3b8;">Belum ada data</div>';
 
   return `
-    <div style="font-family:Inter,system-ui,sans-serif;background:#fff;width:1100px;">
+    <div style="font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;background:#fff;width:1100px;">
       ${rptBand('PT Flexofast Solusi Indonesia', 'Schedule Karyawan', esc(formatDateID(iso)), opts.filterLabel ? esc(opts.filterLabel) : '',
         `<div style="font-size:17px;font-weight:700;color:#fff;">${total} karyawan</div><div style="font-size:11.5px;color:#b9c6e8;margin-top:4px;">${masuk} masuk · ${off} off</div><div style="font-size:11.5px;color:#b9c6e8;margin-top:1px;">${groups.length} kelompok shift</div>`)}
       <div style="padding:0 36px 34px;">
@@ -3420,10 +3414,6 @@ function buildScheduleHTML(iso, data, opts){
           ${rptCard('Off', off, 'orang', '#b91c1c', '#f87171', '#e11d48')}
           ${rptCard('Shift Malam', malam, 'orang', '#4338ca', '#818cf8', '#4f46e5')}
           ${rptCard('PKL / Non', pkl, 'orang', '#92400e', '#d97706', '#fa6401')}
-        </div>
-        <div style="display:flex;gap:14px;margin-bottom:26px;">
-          <div style="flex:1.7;min-width:0;">${rptPanel('Orang bertugas per jam', covRight, covHTML)}</div>
-          <div style="flex:1;min-width:0;">${rptPanel('Per task', 'tanpa OFF', taskHTML)}</div>
         </div>
         <div style="font-size:15px;font-weight:800;color:#12275a;margin-bottom:12px;">Jadwal per Shift</div>
         <div style="display:flex;gap:16px;align-items:flex-start;">
@@ -4648,7 +4638,7 @@ function render(){
   applyRecurring();
   const P = periodData(), S = stats(P), { d, y, m, isY, tx } = P, { inc, out, bal, byCat, pByCat, bySrc, mult, el, cur, dim } = S;
   const goal = (+d.goal || 0) * mult, saved = Math.max(0, bal), rate = Math.round(S.rate * 100);
-  const u = login(), who = (u && u.name) || (window.state && state.rekapProfile && state.rekapProfile.name) || 'Pengguna';
+  const u = login(), who = (u && u.name) || (typeof state !== "undefined" && state.rekapProfile && state.rekapProfile.name) || 'Pengguna';
   const plabel = isY ? 'Tahun ' + y : MN[m] + ' ' + y;
   let cats = Object.entries(byCat).map(([k, v]) => ({ k, v, c:meta('out', k).c })).sort((a, b) => b.v - a.v);
   if (cats.length > 7){ const rest = cats.slice(6), rv = rest.reduce((s, x) => s + x.v, 0); cats = cats.slice(0, 6).concat([{ k:'Lainnya (' + rest.length + ')', v:rv, c:'#94a3b8' }]); }
@@ -4814,7 +4804,7 @@ function del(id){
   clearTimeout(fn.armT); fn.armed = null; load(); const gone = fn.data.tx.find(t => t.id === id); if (gone && gone.src && gone.src.indexOf('rec:') === 0){ const r = fn.data.recur.find(z => z.id === gone.src.split(':')[1]); if (r){ r.skip = r.skip || []; r.skip.push(gone.src); } } fn.data.tx = fn.data.tx.filter(t => t.id !== id); save(); render(); note('success', 'Transaksi dihapus');
 }
 function importSalary(){
-  if (typeof rkCalcPay !== 'function' || !window.state){ return note('error', 'Fitur Rekap belum siap'); }
+  if (typeof rkCalcPay !== 'function' || typeof state === 'undefined'){ return note('error', 'Fitur Rekap belum siap'); }
   let r; try { r = rkCalcPay(); } catch(e){ return note('error', 'Gagal menghitung gaji dari Rekap'); }
   const total = Math.round((r && r.total) || 0); if (total <= 0) return note('warning', 'Gaji periode ini belum terhitung di Rekap Pribadi');
   const { year, month } = state.rekapCurrent, dim = new Date(year, month + 1, 0).getDate(), cur = now0.getFullYear() === year && now0.getMonth() === month;
@@ -4936,21 +4926,15 @@ function backupImport(file){
 async function exportPNG(){
   if (typeof html2canvas !== 'function') return note('error', 'Pembuat gambar belum siap');
   const P = periodData(), S = stats(P), { d, y, m, isY, tx } = P; if (!tx.length) return note('warning', 'Belum ada transaksi pada periode ini');
-  const u = login(), who = (u && u.name) || (window.state && state.rekapProfile && state.rekapProfile.name) || 'Pengguna', plabel = isY ? 'Tahun ' + y : MN[m] + ' ' + y;
+  const u = login(), who = (u && u.name) || (typeof state !== "undefined" && state.rekapProfile && state.rekapProfile.name) || 'Pengguna', plabel = isY ? 'Tahun ' + y : MN[m] + ' ' + y;
   const cats = Object.entries(S.byCat).map(([k, v]) => ({ k, v, c:meta('out', k).c })).sort((a, b) => b.v - a.v).slice(0, 6), cmax = cats[0] ? cats[0].v : 1;
-  const catRows = cats.length ? cats.map(c => `<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#12275a"><span>${esc(c.k)}</span><span>${rp(c.v)} · ${Math.round(c.v / S.out * 100)}%</span></div><div style="height:9px;border-radius:6px;background:#eef1f6;margin-top:5px"><div style="height:9px;border-radius:6px;width:${c.v / cmax * 100}%;background:${c.c}"></div></div></div>`).join('') : '<div style="font-size:12px;color:#94a3b8">Belum ada pengeluaran</div>';
-  const nM = isY ? 12 : 6, ms = []; for (let i = nM - 1; i >= 0; i--){ let mm = (isY ? 11 : m) - i, yy = y; while (mm < 0){ mm += 12; yy--; } ms.push({ y:yy, m:mm }); }
-  const td = ms.map(o => { const t = monthTx(o.y, o.m); return { m:o.m, i:sum(t, 'in'), o:sum(t, 'out') }; }), mx = Math.max(1, ...td.map(z => Math.max(z.i, z.o)));
-  const bars = td.map(z => `<div style="flex:1;text-align:center"><div style="display:flex;gap:3px;align-items:flex-end;justify-content:center;height:120px"><div style="width:14px;height:${Math.max(2, z.i / mx * 118)}px;background:#10b981;border-radius:4px 4px 0 0"></div><div style="width:14px;height:${Math.max(2, z.o / mx * 118)}px;background:#f43f5e;border-radius:4px 4px 0 0"></div></div><div style="font-size:10px;font-weight:700;color:#12275a;margin-top:7px">${MS[z.m]}</div></div>`).join('');
+  const catRows = cats.length ? cats.map(c => `<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eef1f6;font-size:12px;font-weight:700;color:#12275a"><span>${esc(c.k)}</span><span>${rp(c.v)} · ${Math.round(c.v / S.out * 100)}%</span></div>`).join('') : '<div style="font-size:12px;color:#94a3b8">Belum ada pengeluaran</div>';
   const big = tx.filter(t => t.type === 'out').sort((a, b) => b.amt - a.amt).slice(0, 5).map(t => `<div style="display:flex;align-items:center;padding:9px 0;border-bottom:1px solid #eef1f6;font-size:12px"><div style="width:62px;color:#64748b;font-weight:700">${+t.date.slice(8)} ${MS[+t.date.slice(5, 7) - 1]}</div><div style="flex:1;color:#12275a;font-weight:700">${esc(t.cat)}<span style="color:#94a3b8;font-weight:500"> · ${esc(t.note || '—')}</span></div><div style="font-weight:800;color:#e11d48">-${rp(t.amt)}</div></div>`).join('');
   const kp = (l, v, c) => `<div style="flex:1;background:#fff;border:1.5px solid #e1e7f0;border-radius:16px;padding:16px 16px 14px;box-shadow:0 8px 20px -16px rgba(18,39,90,.5)"><div style="font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#6b7893">${l}</div><div style="font-size:21px;font-weight:800;color:${c};margin-top:8px">${v}</div></div>`;
-  const html = `<div style="font-family:Inter,system-ui,sans-serif;background:#fff;width:900px">
-    <div style="position:relative;overflow:hidden;background:linear-gradient(125deg,#0a1634,#12275a 55%,#1b3a7a);padding:34px 40px 78px"><div style="position:absolute;right:-110px;top:-150px;width:400px;height:400px;border-radius:50%;border:1.5px solid rgba(255,255,255,.09)"></div><div style="position:absolute;left:0;bottom:0;width:100%;height:3px;background:linear-gradient(90deg,#fa6401,rgba(250,100,1,0) 70%)"></div>
-      <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-end"><div style="display:flex;gap:18px"><div style="width:4px;border-radius:4px;background:#fa6401"></div><div><div style="font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9fb0d8">Flexoflow Smart Center</div><div style="font-size:32px;font-weight:800;color:#fff;margin-top:8px;letter-spacing:-.02em">Laporan Keuangan</div><div style="font-size:13.5px;color:#c6d2f0;margin-top:6px">${plabel}</div></div></div>
-      <div style="text-align:right"><div style="font-size:17px;font-weight:800;color:#fff">${esc(who)}</div><div style="margin-top:8px;display:inline-block;background:${S.h.col};color:#fff;font-size:11px;font-weight:800;padding:5px 12px;border-radius:999px">Skor ${S.h.score}/100 · ${S.h.label}</div></div></div></div>
-    <div style="padding:0 40px 30px"><div style="display:flex;gap:12px;margin:-46px 0 24px">${kp('Pemasukan', rp(S.inc), '#059669')}${kp('Pengeluaran', rp(S.out), '#e11d48')}${kp('Saldo', rp(S.bal), S.bal < 0 ? '#e11d48' : '#12275a')}${kp('Rasio tabungan', S.inc ? Math.round(S.rate * 100) + '%' : '—', '#12275a')}</div>
-      <div style="display:flex;gap:16px;margin-bottom:22px"><div style="flex:1;border:1.5px solid #e1e7f0;border-radius:16px;padding:18px"><div style="font-size:13.5px;font-weight:800;color:#12275a;margin-bottom:14px">Pengeluaran per kategori</div>${catRows}</div>
-      <div style="flex:1;border:1.5px solid #e1e7f0;border-radius:16px;padding:18px"><div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;color:#12275a;margin-bottom:14px"><span>Arus ${nM} bulan</span><span style="font-size:10.5px;font-weight:700;color:#64748b"><span style="color:#10b981">■</span> Masuk &nbsp;<span style="color:#f43f5e">■</span> Keluar</span></div><div style="display:flex;gap:4px">${bars}</div></div></div>
+  const html = `<div style="font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;background:#fff;width:900px">
+    ${rptBand('PT Flexofast Solusi Indonesia', 'Laporan Keuangan', plabel, '', `<div style="font-size:17px;font-weight:800;color:#fff">${esc(who)}</div><div style="margin-top:8px;display:inline-block;background:${S.h.col};color:#fff;font-size:11px;font-weight:800;padding:5px 12px;border-radius:999px">Skor ${S.h.score} · ${S.h.label}</div>`)}
+    <div style="padding:0 40px 30px"><div style="display:flex;gap:12px;position:relative;margin:-56px 0 24px">${kp('Pemasukan', rp(S.inc), '#059669')}${kp('Pengeluaran', rp(S.out), '#e11d48')}${kp('Saldo', rp(S.bal), S.bal < 0 ? '#e11d48' : '#12275a')}${kp('Rasio tabungan', S.inc ? Math.round(S.rate * 100) + '%' : '—', '#12275a')}</div>
+      <div style="border:1.5px solid #e1e7f0;border-radius:16px;padding:16px 18px 8px;margin-bottom:16px"><div style="font-size:13.5px;font-weight:800;color:#12275a;margin-bottom:4px">Pengeluaran per kategori</div>${catRows}</div>
       <div style="border:1.5px solid #e1e7f0;border-radius:16px;padding:16px 18px 8px"><div style="font-size:13.5px;font-weight:800;color:#12275a;margin-bottom:4px">Pengeluaran terbesar</div>${big || '<div style="font-size:12px;color:#94a3b8;padding:8px 0">—</div>'}</div>
       <div style="margin-top:22px;padding-top:12px;border-top:1px solid #e1e7f0;display:flex;justify-content:space-between;font-size:10.5px;color:#8a95ab;line-height:1.6"><div><div style="font-weight:700;color:#55627c">© 2026 PT Flexofast Solusi Indonesia</div><div>Rekap ini dibuat oleh @tyowhydi</div></div><div>Dibuat otomatis · ${new Date().toLocaleString('id-ID')}</div></div></div>
     <div style="height:8px;background:linear-gradient(90deg,#12275a,#fa6401)"></div></div>`;
@@ -5168,7 +5152,8 @@ document.addEventListener('pointermove',function(e){
   c.style.setProperty('--my',(e.clientY-r.top)+'px');
 },{passive:true});
 </script>
-<style id="ff-a11y-tokens">
+<!-- ===== Tambahan tampilan: aksesibilitas, 3D, efek ===== -->
+<style id="ff-extra-css">
 :root{--font-ui:"Plus Jakarta Sans",system-ui,sans-serif;--font-num:"JetBrains Mono",ui-monospace,monospace;
 --action:#047857;--warn:#b45309;--muted:#5f6874;--r-md:12px;--z-toast:120}
 .lg-field input,.fn-sheet input,.fn-sheet select,.fn-sheet button,#ffCmdIn{font-family:var(--font-ui)!important}
@@ -5182,9 +5167,80 @@ html:not(.dark) .bg-orange-50.text-brand-orange{color:#a84300!important}
 display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r-md);background:#18181b;color:#fff;border:1px solid #f59e0b;font:600 13px var(--font-ui)}
 #ffIdleWarn[hidden]{display:none}
 #ffIdleWarn button{min-height:44px;padding:0 14px;border-radius:10px;background:#10b981;color:#052e22;font-weight:700;white-space:nowrap}
+/* kartu statistik: miring mengikuti kursor */
+.ff3d{transform-style:preserve-3d;will-change:transform;transition:transform .2s ease-out,box-shadow .2s!important;
+ box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 0 rgba(3,10,30,.22),0 18px 30px -12px rgba(3,10,30,.45)!important}
+.ff3d>*{transform:translateZ(22px)}
+/* panel: efek tebal */
+main .bg-white:not(.ff3d){box-shadow:0 5px 0 rgba(3,10,30,.14),0 22px 40px -22px rgba(3,10,30,.5)!important}
+/* tanggal: tombol timbul */
+#absMonthGrid .mc:not(.empty){box-shadow:0 4px 0 rgba(3,10,30,.28)}
+#absMonthGrid .mc:not(.empty):hover{transform:translateY(-4px);box-shadow:0 8px 0 rgba(3,10,30,.22),0 14px 20px -8px rgba(3,10,30,.5)}
+#absMonthGrid .mc:not(.empty):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(3,10,30,.28)}
+#absMonthGrid .mc.sel{box-shadow:0 0 0 2px #10b981,0 5px 0 #047857,0 14px 24px -8px rgba(16,185,129,.6)!important}
+/* tombol utama ditekan */
+main button.bg-emerald-600,main button.bg-brand-navy,main button.bg-brand-orange{box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .1s,box-shadow .1s}
+main button.bg-emerald-600:active,main button.bg-brand-navy:active,main button.bg-brand-orange:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+/* lantai grid perspektif */
+#ffFloor{position:fixed;left:-50%;right:-50%;bottom:0;height:42vh;pointer-events:none;z-index:0;opacity:.22;
+ background:linear-gradient(#10b981 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#10b981 1px,transparent 1px) 0 0/48px 48px;
+ transform:perspective(420px) rotateX(62deg);transform-origin:bottom;
+ -webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);animation:ffFloor 3s linear infinite}
+html:not(.dark) #ffFloor{opacity:.12}
+@keyframes ffFloor{to{background-position:0 48px,0 0}}
+@media(prefers-reduced-motion:reduce){#ffFloor{animation:none}.ff3d{transform:none!important}}
+@media print{#ffFloor{display:none}}
+#ffScene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;mix-blend-mode:screen;opacity:.75}
+html:not(.dark) #ffScene{mix-blend-mode:multiply;opacity:.4}
+html.ff-locked body>#ffScene#ffScene#ffScene{display:block!important;visibility:visible!important}
+@media print{#ffScene{display:none}}
+/* panel: balok tebal */
+main .ffx{transform-style:preserve-3d;transition:transform .18s ease-out,box-shadow .18s!important;
+ border-bottom-color:rgba(16,185,129,.35)!important;
+ box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 4px 0 #0b1a3d,0 9px 0 rgba(11,26,61,.55),0 34px 45px -20px rgba(0,0,0,.65)!important;margin-bottom:6px}
+/* semua tombol timbul */
+main button:not(.mc),#ffLogin button,header button{box-shadow:0 4px 0 rgba(0,0,0,.38),0 8px 14px -8px rgba(0,0,0,.5);transition:transform .1s,box-shadow .1s}
+main button:not(.mc):hover,#ffLogin button:hover,header button:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.34),0 12px 18px -8px rgba(0,0,0,.55)}
+main button:not(.mc):active,#ffLogin button:active,header button:active{transform:translateY(4px);box-shadow:0 0 0 rgba(0,0,0,.38)}
+/* input tampak cekung */
+main input:not([type=checkbox]),main select,#ffLogin input:not([type=checkbox]){box-shadow:inset 0 4px 8px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.12)}
+/* header, baris tabel, kartu login */
+header.sticky{box-shadow:0 6px 0 rgba(11,26,61,.7),0 24px 30px -16px rgba(0,0,0,.7)!important}
+main tbody tr{transition:transform .15s,box-shadow .15s}
+main tbody tr:hover{transform:translateY(-3px) scale(1.006);box-shadow:0 10px 18px -8px rgba(0,0,0,.55)}
+#ffLogin form,#ffLogin>div:first-child{box-shadow:0 8px 0 #0b1a3d,0 16px 0 rgba(11,26,61,.5),0 50px 70px -20px rgba(0,0,0,.8)!important}
+/* animasi masuk */
+.ffin{animation:ffIn .7s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes ffIn{from{opacity:0;transform:perspective(900px) rotateX(-24deg) translateY(50px) scale(.94)}}
+#masterModal:not(.hidden)>.relative>div,#reportModal:not(.hidden)>.relative>div{animation:ffFlip .5s cubic-bezier(.2,.9,.3,1.1) backwards!important}
+@keyframes ffFlip{from{opacity:0;transform:perspective(1000px) rotateX(35deg) translateY(60px) scale(.85)}}
+@media(prefers-reduced-motion:reduce){.ffin{animation:none}main .ffx,main tbody tr:hover{transform:none!important}}
+/* indikator scroll */
+#ffBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:2147483001;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);
+ background:linear-gradient(90deg,#1c3d7d,#10b981,#fa6401)}
+@supports (animation-timeline:scroll()){#ffBar{animation:ffBar linear;animation-timeline:scroll(root)}}
+@keyframes ffBar{to{transform:scaleX(1)}}
+/* tekstur grain halus */
+#ffGrain{position:fixed;inset:0;pointer-events:none;z-index:2147482999;opacity:.06;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* gelombang saat disentuh */
+.ffrip{position:fixed;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid #10b981;pointer-events:none;z-index:2147483001;animation:ffRip .55s ease-out forwards}
+@keyframes ffRip{to{transform:scale(5);opacity:0}}
+/* pindah tab halus */
+::view-transition-old(root){animation:ffOut .22s ease both}
+::view-transition-new(root){animation:ffNew .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ffOut{to{opacity:0;transform:scale(.97)}}
+@keyframes ffNew{from{opacity:0;transform:translateY(28px)}}
+@media(prefers-reduced-motion:reduce){.ffrip,#ffBar{display:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+@media print{#ffBar,#ffGrain{display:none}}
 </style>
 <div id="ffIdleWarn" role="alert" hidden><span>Sesi akan berakhir sebentar lagi karena tidak aktif.</span><button type="button">Tetap masuk</button></div>
-<script id="ff-a11y">
+<div id="ffFloor" aria-hidden="true"></div>
+<canvas id="ffScene" aria-hidden="true" data-html2canvas-ignore></canvas>
+<div id="ffBar" aria-hidden="true" data-html2canvas-ignore></div><div id="ffGrain" aria-hidden="true" data-html2canvas-ignore></div>
+<script id="ff-extra-js">
+/* --- ff-a11y --- */
+try{
 (function(){
 const $=id=>document.getElementById(id);
 const L={absDateInput:'Tanggal jadwal',absSearchDesk:'Cari karyawan',absSearchMob:'Cari karyawan',absFilterCatDesk:'Filter kategori',absFilterCatMob:'Filter kategori',
@@ -5233,34 +5289,9 @@ const chk=()=>{const last=+localStorage.getItem('ff_last')||0,age=Date.now()-las
 setInterval(chk,10000);
 w.querySelector('button').onclick=()=>{localStorage.setItem('ff_last',Date.now());w.hidden=true};
 })();
-</script>
-<style id="ff-3d">
-/* kartu statistik: miring mengikuti kursor */
-.ff3d{transform-style:preserve-3d;will-change:transform;transition:transform .2s ease-out,box-shadow .2s!important;
- box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 0 rgba(3,10,30,.22),0 18px 30px -12px rgba(3,10,30,.45)!important}
-.ff3d>*{transform:translateZ(22px)}
-/* panel: efek tebal */
-main .bg-white:not(.ff3d){box-shadow:0 5px 0 rgba(3,10,30,.14),0 22px 40px -22px rgba(3,10,30,.5)!important}
-/* tanggal: tombol timbul */
-#absMonthGrid .mc:not(.empty){box-shadow:0 4px 0 rgba(3,10,30,.28)}
-#absMonthGrid .mc:not(.empty):hover{transform:translateY(-4px);box-shadow:0 8px 0 rgba(3,10,30,.22),0 14px 20px -8px rgba(3,10,30,.5)}
-#absMonthGrid .mc:not(.empty):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(3,10,30,.28)}
-#absMonthGrid .mc.sel{box-shadow:0 0 0 2px #10b981,0 5px 0 #047857,0 14px 24px -8px rgba(16,185,129,.6)!important}
-/* tombol utama ditekan */
-main button.bg-emerald-600,main button.bg-brand-navy,main button.bg-brand-orange{box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .1s,box-shadow .1s}
-main button.bg-emerald-600:active,main button.bg-brand-navy:active,main button.bg-brand-orange:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
-/* lantai grid perspektif */
-#ffFloor{position:fixed;left:-50%;right:-50%;bottom:0;height:42vh;pointer-events:none;z-index:0;opacity:.22;
- background:linear-gradient(#10b981 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#10b981 1px,transparent 1px) 0 0/48px 48px;
- transform:perspective(420px) rotateX(62deg);transform-origin:bottom;
- -webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);animation:ffFloor 3s linear infinite}
-html:not(.dark) #ffFloor{opacity:.12}
-@keyframes ffFloor{to{background-position:0 48px,0 0}}
-@media(prefers-reduced-motion:reduce){#ffFloor{animation:none}.ff3d{transform:none!important}}
-@media print{#ffFloor{display:none}}
-</style>
-<div id="ffFloor" aria-hidden="true"></div>
-<script id="ff-3d-js">
+}catch(e){console.error("ff-a11y",e)}
+/* --- ff-3d-js --- */
+try{
 (function(){
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const cards=new Set();
@@ -5274,15 +5305,9 @@ cards.forEach(c=>{c.classList.add('ff3d');
  ['pointerleave','pointerup','pointercancel'].forEach(n=>c.addEventListener(n,off));
 });
 })();
-</script>
-<style id="ff-scene-css">
-#ffScene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;mix-blend-mode:screen;opacity:.75}
-html:not(.dark) #ffScene{mix-blend-mode:multiply;opacity:.4}
-html.ff-locked body>#ffScene#ffScene#ffScene{display:block!important;visibility:visible!important}
-@media print{#ffScene{display:none}}
-</style>
-<canvas id="ffScene" aria-hidden="true" data-html2canvas-ignore></canvas>
-<script id="ff-scene-js">
+}catch(e){console.error("ff-3d-js",e)}
+/* --- ff-scene-js --- */
+try{
 (function(){
 const c=document.getElementById('ffScene'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const t=(1+Math.sqrt(5))/2;
@@ -5318,11 +5343,16 @@ const O=[
  [.04,.56,.05,wire(ico),'250,100,1',1],[.96,.43,.06,wire(cube),'16,185,129',1]
 ].map(([px,py,s,g,col,spin],i)=>({px,py,s,g,col,spin,p:i*1.7}));
 let W,H,mx=0,my=0;
+const stars=Array.from({length:innerWidth<700?55:120},(_,i)=>[Math.random()*2-1,Math.random()*2-1,Math.random(),['16,185,129','129,140,248','250,140,60'][i%3]]);
+/* 2) ikut kemiringan HP */
+addEventListener('deviceorientation',e=>{if(e.gamma==null)return;const k=v=>Math.max(-.5,Math.min(.5,v/50));mx=k(e.gamma);my=k(e.beta-45)},{passive:true});
 const size=()=>{const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0)};
 addEventListener('resize',()=>{size();still&&draw(0)});size();
 addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5},{passive:true});
 function draw(ms){
  const T=ms/1000;x.clearRect(0,0,W,H);
+ stars.forEach(p=>{const z=1-((p[2]+T*.06)%1),k=.35/(z+.08),X=W/2+(p[0]-mx*.12)*W*k*.5,Y=H/2+(p[1]-my*.12)*H*k*.5;
+  if(X<0||X>W||Y<0||Y>H)return;x.fillStyle=`rgba(${p[3]},${(1-z)*.8})`;x.beginPath();x.arc(X,Y,(1-z)*2.2,0,7);x.fill()});
  O.forEach(o=>{
   const a=o.spin?T*.4+o.p+mx*2:Math.sin(T*.6+o.p)*.6+mx*1.2,b=o.spin?T*.27+o.p+my*2:Math.sin(T*.45+o.p)*.25+my;
   const small=W<700,R=o.s*Math.max(Math.min(W,H),420)*(small?.8:1);
@@ -5339,31 +5369,9 @@ if(card&&!still){card.style.transition='transform .2s ease-out';
  L.addEventListener('pointermove',e=>{card.style.transform=`perspective(900px) rotateY(${(e.clientX/W-.5)*18}deg) rotateX(${-(e.clientY/H-.5)*18}deg)`});
  L.addEventListener('pointerleave',()=>card.style.transform='');}
 })();
-</script>
-<style id="ff-3d-all">
-/* panel: balok tebal */
-main .ffx{transform-style:preserve-3d;transition:transform .18s ease-out,box-shadow .18s!important;
- border-bottom-color:rgba(16,185,129,.35)!important;
- box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 4px 0 #0b1a3d,0 9px 0 rgba(11,26,61,.55),0 34px 45px -20px rgba(0,0,0,.65)!important;margin-bottom:6px}
-/* semua tombol timbul */
-main button:not(.mc),#ffLogin button,header button{box-shadow:0 4px 0 rgba(0,0,0,.38),0 8px 14px -8px rgba(0,0,0,.5);transition:transform .1s,box-shadow .1s}
-main button:not(.mc):hover,#ffLogin button:hover,header button:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.34),0 12px 18px -8px rgba(0,0,0,.55)}
-main button:not(.mc):active,#ffLogin button:active,header button:active{transform:translateY(4px);box-shadow:0 0 0 rgba(0,0,0,.38)}
-/* input tampak cekung */
-main input:not([type=checkbox]),main select,#ffLogin input:not([type=checkbox]){box-shadow:inset 0 4px 8px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.12)}
-/* header, baris tabel, kartu login */
-header.sticky{box-shadow:0 6px 0 rgba(11,26,61,.7),0 24px 30px -16px rgba(0,0,0,.7)!important}
-main tbody tr{transition:transform .15s,box-shadow .15s}
-main tbody tr:hover{transform:translateY(-3px) scale(1.006);box-shadow:0 10px 18px -8px rgba(0,0,0,.55)}
-#ffLogin form,#ffLogin>div:first-child{box-shadow:0 8px 0 #0b1a3d,0 16px 0 rgba(11,26,61,.5),0 50px 70px -20px rgba(0,0,0,.8)!important}
-/* animasi masuk */
-.ffin{animation:ffIn .7s cubic-bezier(.2,.8,.2,1) backwards}
-@keyframes ffIn{from{opacity:0;transform:perspective(900px) rotateX(-24deg) translateY(50px) scale(.94)}}
-#masterModal:not(.hidden)>.relative>div,#reportModal:not(.hidden)>.relative>div{animation:ffFlip .5s cubic-bezier(.2,.9,.3,1.1) backwards!important}
-@keyframes ffFlip{from{opacity:0;transform:perspective(1000px) rotateX(35deg) translateY(60px) scale(.85)}}
-@media(prefers-reduced-motion:reduce){.ffin{animation:none}main .ffx,main tbody tr:hover{transform:none!important}}
-</style>
-<script id="ff-3d-all-js">
+}catch(e){console.error("ff-scene-js",e)}
+/* --- ff-3d-all-js --- */
+try{
 (function(){
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const io=!still&&'IntersectionObserver'in window&&new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);
@@ -5382,29 +5390,9 @@ function setup(el){
 const scan=()=>document.querySelectorAll('main .bg-white,main section>div.rounded-2xl,main .rounded-2xl.border').forEach(setup);
 scan();setTimeout(scan,1200);
 })();
-</script>
-<style id="ff-fx">
-/* indikator scroll */
-#ffBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:2147483001;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);
- background:linear-gradient(90deg,#1c3d7d,#10b981,#fa6401)}
-@supports (animation-timeline:scroll()){#ffBar{animation:ffBar linear;animation-timeline:scroll(root)}}
-@keyframes ffBar{to{transform:scaleX(1)}}
-/* tekstur grain halus */
-#ffGrain{position:fixed;inset:0;pointer-events:none;z-index:2147482999;opacity:.06;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-/* gelombang saat disentuh */
-.ffrip{position:fixed;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid #10b981;pointer-events:none;z-index:2147483001;animation:ffRip .55s ease-out forwards}
-@keyframes ffRip{to{transform:scale(5);opacity:0}}
-/* pindah tab halus */
-::view-transition-old(root){animation:ffOut .22s ease both}
-::view-transition-new(root){animation:ffNew .4s cubic-bezier(.2,.8,.2,1) both}
-@keyframes ffOut{to{opacity:0;transform:scale(.97)}}
-@keyframes ffNew{from{opacity:0;transform:translateY(28px)}}
-@media(prefers-reduced-motion:reduce){.ffrip,#ffBar{display:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
-@media print{#ffBar,#ffGrain{display:none}}
-</style>
-<div id="ffBar" aria-hidden="true" data-html2canvas-ignore></div><div id="ffGrain" aria-hidden="true" data-html2canvas-ignore></div>
-<script id="ff-fx-js">
+}catch(e){console.error("ff-3d-all-js",e)}
+/* --- ff-fx-js --- */
+try{
 (function(){
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const bar=document.getElementById('ffBar');
@@ -5418,6 +5406,23 @@ if(matchMedia('(pointer:fine)').matches)document.querySelectorAll('header button
  b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.22}px ${(e.clientY-r.top-r.height/2)*.3}px`});
  b.addEventListener('pointerleave',()=>b.style.translate='')});
 })();
+}catch(e){console.error("ff-fx-js",e)}
+</script>
+<style id="ff-party-css">
+.ffc{position:fixed;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:2147483001}
+</style>
+<script id="ff-party-js">
+addEventListener('click',e=>{
+ const b=e.target.closest('[data-status="Masuk"],[onclick*="\'Masuk\'"]');
+ if(!b||!e.clientX||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(let i=0;i<28;i++){const d=document.createElement('i');d.className='ffc';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';
+  d.style.background=['#10b981','#fa6401','#1c3d7d','#fcd34d'][i%4];document.body.appendChild(d);
+  const x=(Math.random()-.5)*260,y=-60-Math.random()*150,r=Math.random()*900-450;
+  d.animate([{transform:'perspective(500px) translate3d(0,0,0) rotateX(0) rotateY(0)',opacity:1},
+   {transform:`perspective(500px) translate3d(${x*.7}px,${y}px,${Math.random()*180}px) rotateX(${r}deg) rotateY(${r*.6}deg)`,opacity:1,offset:.45},
+   {transform:`perspective(500px) translate3d(${x}px,${y+260}px,0) rotateX(${r*2}deg) rotateY(${r}deg)`,opacity:0}],
+   {duration:1100+Math.random()*400,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove();}
+},true);
 </script>
 </body>
 </html>
