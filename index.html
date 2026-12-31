@@ -610,189 +610,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @media print{#ffCmd{display:none!important}}
 </style>
 
-<style id="viral-dev">
-/* ---------- 0. TOKEN ---------- */
-:root{
-  --vz-bg:#09090B; --vz-card:#121215; --vz-card2:#18181B;
-  --vz-line:rgba(255,255,255,.08); --vz-line2:rgba(255,255,255,.14);
-  --vz-em:#10B981; --vz-em-soft:rgba(16,185,129,.14); --vz-em-glow:rgba(16,185,129,.45);
-  --vz-spring:cubic-bezier(.34,1.56,.64,1);
-  --vz-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-}
-
-/* ---------- 1. TIPOGRAFI (terang + gelap) ---------- */
-html body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-/* semua angka penting jadi monospace tabular */
-.tabular-nums,.font-mono,[id^="absStat"],[id*="Clock"],[id*="clock"],
-.cal-day .day-num,input[type="date"],input[type="time"],input[type="number"],
-#absSelCount,#absDateLabel{
-  font-family:var(--vz-mono)!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-
-/* ---------- 2. DEEP OBSIDIAN + DOT GRID (hanya dark) ---------- */
-html.dark body{
-  background-color:var(--vz-bg)!important;
-  background-image:
-    radial-gradient(900px 480px at 85% -10%,rgba(16,185,129,.09),transparent 60%),
-    radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px)!important;
-  background-size:auto,22px 22px!important;background-attachment:fixed!important}
-/* gambar gudang disembunyikan di dalam aplikasi, tetap tampil di halaman login */
-html.dark:not(.ff-locked) #bgScene{display:none!important}
-
-/* ---------- 3. KARTU = PERMUKAAN OBSIDIAN + SPOTLIGHT HOVER ---------- */
-html.dark .bg-white:not(#reportPreview *){
-  background-color:var(--vz-card)!important;
-  border:1px solid var(--vz-line)!important;
-  border-radius:16px!important;                       /* rounded-2xl */
-  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 36px -12px rgba(0,0,0,.6)!important;
-  transition:border-color .25s,box-shadow .25s,transform .35s var(--vz-spring)}
-html.dark .bg-white:not(#reportPreview *):hover{
-  border-color:rgba(16,185,129,.32)!important;
-  background-image:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),rgba(16,185,129,.10),transparent 45%)!important;
-  box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px rgba(16,185,129,.12),0 18px 44px -14px rgba(16,185,129,.22)!important}
-
-/* ---------- 4. HEADER & TAB: FLOATING FROSTED GLASS ---------- */
-html.dark header.sticky{
-  background:rgba(9,9,11,.70)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
-  border-bottom:1px solid rgba(255,255,255,.10)!important;
-  box-shadow:0 10px 40px -18px rgba(0,0,0,.8)}
-/* OPSIONAL: aktifkan untuk bar melayang bersudut (hapus komentar)
-header.sticky{top:8px!important;margin:8px 10px 0;border-radius:18px;border:1px solid rgba(255,255,255,.10)!important}
-*/
-html.dark #headerTitle{color:#fafafa!important;letter-spacing:-.01em}
-html.dark #headerSub{color:#a1a1aa!important}
-html.dark .tab-btn{color:#a1a1aa!important;transition:color .2s}
-html.dark .tab-btn:hover{color:#fff!important}
-html.dark .tab-btn.active{color:#fff!important}
-html.dark .tab-btn.active::after{
-  background:var(--vz-em)!important;height:2px;
-  box-shadow:0 0 14px 1px var(--vz-em-glow),0 6px 22px var(--vz-em-glow)}
-/* titik "live" berdenyut pada tab aktif */
-.tab-btn.active::before{
-  content:"";position:absolute;top:11px;right:7px;width:6px;height:6px;border-radius:50%;
-  background:var(--vz-em);animation:vzLive 1.9s ease-out infinite}
-@keyframes vzLive{0%{box-shadow:0 0 0 0 rgba(16,185,129,.7)}80%,100%{box-shadow:0 0 0 8px rgba(16,185,129,0)}}
-
-/* ---------- 5. BENTO GRID STATISTIK (Total, Masuk, OFF, Malam, PKL) ---------- */
-section.grid:has(>div>#absStatTotal){gap:10px}
-section.grid:has(>div>#absStatTotal)>div{
-  position:relative;overflow:hidden;padding:14px 16px;min-height:92px;
-  display:flex;flex-direction:column;justify-content:space-between}
-section.grid:has(>div>#absStatTotal)>div>p:first-child{
-  font-size:10px!important;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:#a1a1aa}
-section.grid:has(>div>#absStatTotal)>div>p:last-child{
-  font-size:clamp(26px,6vw,36px)!important;font-weight:700;line-height:1;letter-spacing:-.05em}
-@media(min-width:768px){
-  section.grid:has(>div>#absStatTotal){grid-template-columns:repeat(6,minmax(0,1fr))}
-  section.grid:has(>div>#absStatTotal)>div:first-child{grid-column:span 2}   /* Total = kartu besar */
-}
-/* cahaya aksen halus di pojok tiap kartu statistik */
-section.grid:has(>div>#absStatTotal)>div::after{
-  content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;
-  background:radial-gradient(circle,var(--glow,rgba(16,185,129,.18)),transparent 70%);pointer-events:none}
-section.grid:has(>div>#absStatOff)>div:nth-child(3){--glow:rgba(244,63,94,.18)}
-section.grid:has(>div>#absStatMalam)>div:nth-child(4){--glow:rgba(99,102,241,.2)}
-section.grid:has(>div>#absStatPkl)>div:nth-child(5){--glow:rgba(245,158,11,.18)}
-html.dark #absStatTotal{color:#fafafa!important}
-html.dark #absStatMasuk{color:#34d399!important}
-
-/* ---------- 6. QUICK ADD = PILL CHIP TAKTIL ---------- */
-#absQuickPanel>*{
-  border-radius:999px!important;transition:transform .3s var(--vz-spring),background .2s,border-color .2s}
-#absQuickPanel>*:active{transform:scale(.93)}
-html.dark #absQuickPanel>*{background:var(--vz-card2)!important;border:1px solid var(--vz-line2)!important;color:#e4e4e7!important}
-html.dark #absQuickPanel>*:hover{border-color:var(--vz-em)!important;background:var(--vz-em-soft)!important;transform:translateY(-1px)}
-
-/* ---------- 7. TABEL JADWAL ---------- */
-html.dark tbody tr{transition:background .15s}
-html.dark tbody tr:hover td{background:rgba(255,255,255,.035)!important}
-html.dark thead th{background:#0e0e11!important;color:#a1a1aa!important;
-  font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--vz-line)!important}
-
-/* ---------- 8. KALENDER (bulan & kehadiran) ---------- */
-.cal-day{border-radius:12px!important;transition:transform .3s var(--vz-spring),box-shadow .25s,border-color .25s}
-.cal-day:hover{transform:translateY(-2px) scale(1.03)}
-.cal-day.selected{
-  border-color:var(--vz-em)!important;transform:translateY(-2px) scale(1.04);
-  box-shadow:0 0 0 2px var(--vz-em),0 0 26px var(--vz-em-glow)!important}    /* ring menyala */
-html.dark .cal-day{background:var(--vz-card)!important;border:1px solid var(--vz-line)!important}
-html.dark .cal-day.is-weekend{background:#0e0e11!important}
-/* gradasi emerald untuk hari hadir */
-html.dark .cal-day[data-status="Masuk"]{
-  background:linear-gradient(160deg,rgba(16,185,129,.22),rgba(16,185,129,.04) 70%),var(--vz-card)!important;
-  border-color:rgba(16,185,129,.28)!important}
-html.dark .cal-day[data-status="Sakit"]{background:linear-gradient(160deg,rgba(244,63,94,.16),transparent 70%),var(--vz-card)!important}
-html.dark .cal-day[data-status="Cuti"]{background:linear-gradient(160deg,rgba(139,92,246,.18),transparent 70%),var(--vz-card)!important}
-html.dark .cal-day[data-status="Absen"]{background:linear-gradient(160deg,rgba(225,29,72,.2),transparent 70%),var(--vz-card)!important}
-html.dark .cal-day[data-status="Masuk"] .day-status{color:#6ee7b7!important}
-
-/* ---------- 9. INPUT MODERN ---------- */
-html.dark input:not(.cell-input):not([type=checkbox]):not([type=radio]),
-html.dark select,html.dark textarea{
-  background:rgba(24,24,27,.8)!important;border:1px solid var(--vz-line2)!important;color:#fafafa!important;
-  border-radius:12px;transition:border-color .2s,box-shadow .2s}
-html.dark input:not(.cell-input):focus,html.dark select:focus,html.dark textarea:focus{
-  outline:0!important;border-color:var(--vz-em)!important;box-shadow:0 0 0 3px var(--vz-em-soft)!important}
-
-/* ---------- 10. MODAL: BLUR + SCALE/FADE ---------- */
-#ffAuditModal,#ffCmd,.fn-ov{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-html.dark #ffAuditModal,html.dark #ffCmd,html.dark .fn-ov{background:rgba(0,0,0,.62)!important}
-#ffAuditModal.open>*,#ffCmd.open>*{animation:vzPop .32s cubic-bezier(.2,.9,.3,1.1) both}
-@keyframes vzPop{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
-html.dark #ffCmdBox,html.dark #ffAuditCard{background:var(--vz-card)!important;border:1px solid var(--vz-line2)}
-
-/* ---------- 11. SCROLLBAR & SELEKSI ---------- */
-html.dark ::-webkit-scrollbar{width:10px;height:10px}
-html.dark ::-webkit-scrollbar-thumb{background:#27272a;border-radius:8px;border:2px solid var(--vz-bg)}
-html.dark ::selection{background:rgba(16,185,129,.35)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-<style id="viral-dev-2">
-/* ===== HEADER: bar melayang frosted ===== */
-html.dark header.sticky{top:8px;margin:8px 10px 0;border-radius:18px;
-  background:rgba(9,9,11,.70)!important;border:1px solid rgba(255,255,255,.10)!important}
-html.dark #absBulkBar{top:70px}
-@media(min-width:768px){html.dark #absBulkBar{top:124px}}
-
-/* ===== BENTO: garis aksen di kartu Total ===== */
-html.dark section.grid>div:has(>#absStatTotal){
-  border-color:rgba(16,185,129,.28)!important;
-  background-image:linear-gradient(150deg,rgba(16,185,129,.16),transparent 55%)!important}
-/* kotak statistik Rekap Pribadi */
-html.dark div:has(>#rkStatHadir),html.dark div:has(>#rkStatOff),html.dark div:has(>#rkStatAbsen){
-  background:#18181B!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px}
-#rkStatHadir,#rkStatOff,#rkStatAbsen,#rkStatOT,#rkStatTotal,#rkStatAvgOT,#rkStatStreak,#rkStatEfektif{
-  font-family:var(--vz-mono);font-variant-numeric:tabular-nums}
-
-/* ===== KALENDER BULAN (.mc) ===== */
-#absMonthGrid .mc{border-radius:12px;transition:transform .25s var(--vz-spring),box-shadow .2s}
-#absMonthGrid .mc:hover{transform:translateY(-2px)}
-#absMonthGrid .mc-d,#absMonthGrid .mc-n{font-family:var(--vz-mono);font-variant-numeric:tabular-nums}
-html.dark #absMonthGrid .mc{border:1px solid rgba(255,255,255,.08);color:#f4f4f5}
-html.dark #absMonthGrid .mc.empty{border-style:dashed}
-#absMonthGrid .mc.sel{border-color:#10B981!important;
-  box-shadow:0 0 0 2px #10B981,0 0 22px rgba(16,185,129,.45)}
-
-/* ===== SLIP GAJI di layar: gaya struk digital ===== */
-#rkPayBreakdown{font-family:var(--vz-mono);font-variant-numeric:tabular-nums;font-size:12px;
-  padding:14px;border-radius:16px;border:1px dashed rgba(120,120,130,.4)}
-html.dark #rkPayBreakdown{background:linear-gradient(180deg,rgba(16,185,129,.08),transparent 40%),#0e0e11}
-
-/* ===== BADGE neon lembut ===== */
-html.dark main span.bg-emerald-100{background:rgba(16,185,129,.14)!important;color:#6ee7b7!important}
-html.dark main span.bg-amber-100{background:rgba(245,158,11,.14)!important;color:#fcd34d!important}
-html.dark main span.bg-violet-100{background:rgba(99,102,241,.18)!important;color:#a5b4fc!important}
-
-/* ===== MODAL Master Data & Preview Laporan ===== */
-#masterModal>.absolute,#reportModal>.absolute{
-  background:rgba(0,0,0,.65)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#masterModal:not(.hidden)>.relative>div,#reportModal:not(.hidden)>.relative>div{
-  animation:vzPop .3s cubic-bezier(.2,.9,.3,1.1) backwards}
-/* kartu modal tidak ikut efek hover */
-#masterModal .bg-white:hover,#reportModal .bg-white:hover{transform:none}
-
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
 <style id="tw-build">*, ::before, ::after {
   --tw-border-spacing-x: 0;
   --tw-border-spacing-y: 0;
@@ -3945,6 +3762,14 @@ video {
                   <div><label class="pay-lbl">Mulai tanggal</label><div class="pay-wrap"><span class="pay-pre">tgl</span><input id="payEventStart" type="text" inputmode="numeric" class="pay-inp has-pre" placeholder="0"></div></div>
                 </div>
                 <p class="text-[10.5px] text-ink-400 mt-2.5 leading-snug">Syarat: masuk semua hari event. Otomatis mulai H-1 tanggal kembar (mis. tgl 10 untuk 11.11) selama 4 hari; tanggal mulai dan durasi bisa diubah per bulan.</p>
+                <p class="pay-sub" style="margin:14px 0 8px;">Event lintas bulan</p>
+                <label class="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-600 mb-2"><input id="ev2On" type="checkbox" class="w-4 h-4"> Aktif</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="col-span-2"><label class="pay-lbl" for="ev2Start">Tanggal mulai</label><input id="ev2Start" type="date" class="pay-inp"></div>
+                  <div><label class="pay-lbl" for="ev2Days">Durasi (hari)</label><input id="ev2Days" type="number" min="1" max="31" class="pay-inp"></div>
+                  <div><label class="pay-lbl" for="ev2Rate">Tarif per hari (Rp)</label><input id="ev2Rate" type="number" min="0" class="pay-inp"></div>
+                  <div class="col-span-2"><label class="pay-lbl" for="ev2Mode">Dibayar</label><select id="ev2Mode" class="pay-inp"><option value="tanggal">Sesuai tanggal masing-masing</option><option value="awal">Sekaligus di periode hari pertama</option><option value="akhir">Sekaligus di periode hari terakhir</option></select></div>
+                </div>
               </div>
             </div>
             <div class="min-w-0">
@@ -5502,6 +5327,7 @@ async function rkCopyPay(){
   const L = [`Rincian gaji ${state.rekapProfile.name || ''}`.trim(), `${MONTH_NAMES[month]} ${year} · ${per}`, '',
     `Gaji harian: ${r.hadir} hari × ${IDR(pay.daily)} = ${IDR(r.gajiHarian)}`];
   if (r.evActive && r.evQualified && r.evBonus > 0) L.push(`Insentif event ${mn}.${mn}: ${IDR(r.evBonus)}`);
+  if (r.ev2 && r.ev2.bonus > 0) L.push(`${r.ev2.label}: ${IDR(r.ev2.bonus)}`);
   L.push(`Lembur: ${round1(r.ot)} jam × ${IDR(pay.ot)} = ${IDR(r.gajiOt)}`,
     `Uang kehadiran: ${IDR(r.kehadiran)}`, `Uang jabatan: ${IDR(r.jabatan)}`, '', `Total gaji: ${IDR(r.total)}`);
   const text = L.join('\n');
@@ -5580,6 +5406,7 @@ function buildSlipHTML(){
   const mn = month + 1;
   const rows = [['Gaji harian', `${r.hadir} hari × ${IDR(pay.daily)}`, r.gajiHarian, false]];
   if (r.evActive && r.evQualified && r.evBonus > 0) rows.push([`Insentif event ${mn}.${mn}`, `${r.evInPeriod} hari × ${IDR(Math.max(0, pay.eventRate - pay.daily))}`, r.evBonus, false]);
+  if (r.ev2 && r.ev2.bonus > 0) rows.push([r.ev2.label, r.ev2.detail, r.ev2.bonus, false]);
   rows.push(['Lembur', `${round1(r.ot)} jam × ${IDR(pay.ot)}`, r.gajiOt, false]);
   rows.push(['Uang kehadiran', r.kehadiranOk ? `Off ${r.off} ≤ libur ${r.libur}` : (r.noHadir ? 'Belum ada hari masuk' : `Off ${r.off} melebihi libur ${r.libur}`), r.kehadiran, !r.kehadiranOk]);
   rows.push(['Uang jabatan', 'Tetap', r.jabatan, false]);
@@ -6163,6 +5990,33 @@ function rkEventDaySet(){
 }
 const rkPeriodHas = (period, d) => period === 'p1' ? d <= 15 : period === 'p2' ? d >= 16 : true;
 
+/* Event kedua: boleh melewati pergantian bulan, tarif sendiri */
+function rkEv2Cfg(){
+  const p = rkPay();
+  p.ev2 = Object.assign({ on:true, start:'2026-12-31', days:2, rate:150000, mode:'tanggal' }, p.ev2 || {});
+  return p.ev2;
+}
+function rkEv2Dates(){
+  const c = rkEv2Cfg(); if (!c.on || !c.start) return [];
+  const [y,m,d] = c.start.split('-').map(Number), n = Math.max(0, Math.min(31, Number(c.days) || 0));
+  return Array.from({length:n}, (_,i) => new Date(y, m-1, d+i));
+}
+function rkEv2For(year, month, md, period){
+  const c = rkEv2Cfg(), all = rkEv2Dates();
+  const inView = x => x.getFullYear() === year && x.getMonth() === month;
+  const payOn = x => c.mode === 'awal' ? all[0] : c.mode === 'akhir' ? all[all.length-1] : x;
+  const mine = all.filter(x => { const t = payOn(x); return inView(t) && rkPeriodHas(period, t.getDate()); });
+  if (!mine.length) return null;
+  const bad = all.find(x => {
+    const data = inView(x) ? md : (state.rekapMonths || {})[monthKey(x.getFullYear(), x.getMonth())];
+    return (((data || {}).days || {})[x.getDate()] || {}).status !== 'Masuk';
+  });
+  const per = Math.max(0, (Number(c.rate) || 0) - rkPay().daily);
+  const tgl = x => `${x.getDate()}/${x.getMonth()+1}`;
+  return { label: `Insentif event ${tgl(all[0])}–${tgl(all[all.length-1])}`,
+    detail: bad ? `Tidak dapat: ${tgl(bad)} belum Masuk` : `${mine.length} hari × ${IDR(per)} (tarif event ${IDR(Number(c.rate) || 0)}/hari)`,
+    bonus: bad ? 0 : mine.length * per };
+}
 function rkCalcFor(year, month, md, period){
   const mdx = md || { days: {} };
   const days = mdx.days || {};
@@ -6211,8 +6065,9 @@ function rkCalcFor(year, month, md, period){
     if (evQualified) evBonus = evInPeriod * Math.max(0, pay.eventRate - pay.daily);
   }
 
-  const total = gajiHarian + gajiOt + kehadiran + jabatan + evBonus;
-  return { hadir, off, absen, sakit, cuti, ot, libur, minggu, merah, kosong, gajiHarian, gajiOt, kehadiran, kehadiranOk, noHadir, offOver, jabatan, evActive, evDays, evQualified, evFail, evInPeriod, evBonus, total };
+  const ev2 = rkEv2For(year, month, mdx, period);
+  const total = gajiHarian + gajiOt + kehadiran + jabatan + evBonus + (ev2 ? ev2.bonus : 0);
+  return { hadir, off, absen, sakit, cuti, ot, libur, minggu, merah, kosong, gajiHarian, gajiOt, kehadiran, kehadiranOk, noHadir, offOver, jabatan, evActive, evDays, evQualified, evFail, evInPeriod, evBonus, ev2, total };
 }
 const rkCalcPay = () => rkCalcFor(state.rekapCurrent.year, state.rekapCurrent.month, rkMonthData(), state.payrollPeriod || 'bulanan');
 
@@ -6268,6 +6123,7 @@ function rkRenderPay(){
   box.innerHTML =
     row('Gaji harian', `${r.hadir} hari × ${IDR(pay.daily)}`, r.gajiHarian) +
     evRow +
+    (r.ev2 ? row(r.ev2.label, r.ev2.detail, r.ev2.bonus, !r.ev2.bonus) : '') +
     row('Lembur', `${round1(r.ot)} jam × ${IDR(pay.ot)}`, r.gajiOt) +
     row('Uang kehadiran', attDetail, r.kehadiran, !r.kehadiranOk) +
     row('Uang jabatan', 'Tetap, tidak terpengaruh status Off', r.jabatan) +
@@ -6421,6 +6277,7 @@ async function rkExportXLSX(){
     const gaji = [['Komponen', 'Rincian', 'Nominal (Rp)'],
       ['Gaji harian', `${r.hadir} hari × ${pay.daily}`, r.gajiHarian]];
     if (r.evActive) gaji.push([`Insentif event ${mn}.${mn}`, r.evQualified ? `${r.evInPeriod} hari × ${Math.max(0, pay.eventRate - pay.daily)}` : `Tidak dapat: ${r.evFail}`, r.evBonus]);
+    if (r.ev2) gaji.push([r.ev2.label, r.ev2.detail, r.ev2.bonus]);
     gaji.push(['Lembur', `${round1(r.ot)} jam × ${pay.ot}`, r.gajiOt],
       ['Uang kehadiran', r.kehadiranOk ? `Off ${r.off} ≤ libur ${r.libur}` : (r.noHadir ? 'Belum ada hari masuk' : `Off ${r.off} > libur ${r.libur}`), r.kehadiran],
       ['Uang jabatan', 'Tetap', r.jabatan], ['TOTAL GAJI', '', r.total]);
@@ -7584,77 +7441,11 @@ html:not(.dark) .bg-orange-50.text-brand-orange{color:#a84300!important}
 display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r-md);background:#18181b;color:#fff;border:1px solid #f59e0b;font:600 13px var(--font-ui)}
 #ffIdleWarn[hidden]{display:none}
 #ffIdleWarn button{min-height:44px;padding:0 14px;border-radius:10px;background:#10b981;color:#052e22;font-weight:700;white-space:nowrap}
-/* kartu statistik: miring mengikuti kursor */
-.ff3d{transform-style:preserve-3d;will-change:transform;transition:transform .2s ease-out,box-shadow .2s!important;
- box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 6px 0 rgba(3,10,30,.22),0 18px 30px -12px rgba(3,10,30,.45)!important}
-.ff3d>*{transform:translateZ(22px)}
-/* panel: efek tebal */
-main .bg-white:not(.ff3d){box-shadow:0 5px 0 rgba(3,10,30,.14),0 22px 40px -22px rgba(3,10,30,.5)!important}
-/* tanggal: tombol timbul */
-#absMonthGrid .mc:not(.empty){box-shadow:0 4px 0 rgba(3,10,30,.28)}
-#absMonthGrid .mc:not(.empty):hover{transform:translateY(-4px);box-shadow:0 8px 0 rgba(3,10,30,.22),0 14px 20px -8px rgba(3,10,30,.5)}
-#absMonthGrid .mc:not(.empty):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(3,10,30,.28)}
-#absMonthGrid .mc.sel{box-shadow:0 0 0 2px #10b981,0 5px 0 #047857,0 14px 24px -8px rgba(16,185,129,.6)!important}
-/* tombol utama ditekan */
-main button.bg-emerald-600,main button.bg-brand-navy,main button.bg-brand-orange{box-shadow:0 4px 0 rgba(0,0,0,.35);transition:transform .1s,box-shadow .1s}
-main button.bg-emerald-600:active,main button.bg-brand-navy:active,main button.bg-brand-orange:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
-/* lantai grid perspektif */
-#ffFloor{position:fixed;left:-50%;right:-50%;bottom:0;height:42vh;pointer-events:none;z-index:0;opacity:.22;
- background:linear-gradient(#10b981 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#10b981 1px,transparent 1px) 0 0/48px 48px;
- transform:perspective(420px) rotateX(62deg);transform-origin:bottom;
- -webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);animation:ffFloor 3s linear infinite}
-html:not(.dark) #ffFloor{opacity:.12}
-@keyframes ffFloor{to{background-position:0 48px,0 0}}
-@media(prefers-reduced-motion:reduce){#ffFloor{animation:none}.ff3d{transform:none!important}}
-@media print{#ffFloor{display:none}}
-#ffScene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;mix-blend-mode:screen;opacity:.75}
-html:not(.dark) #ffScene{mix-blend-mode:multiply;opacity:.4}
-html.ff-locked body>#ffScene#ffScene#ffScene{display:block!important;visibility:visible!important}
-@media print{#ffScene{display:none}}
-/* panel: balok tebal */
-main .ffx{transform-style:preserve-3d;transition:transform .18s ease-out,box-shadow .18s!important;
- border-bottom-color:rgba(16,185,129,.35)!important;
- box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 4px 0 #0b1a3d,0 9px 0 rgba(11,26,61,.55),0 34px 45px -20px rgba(0,0,0,.65)!important;margin-bottom:6px}
-/* semua tombol timbul */
-main button:not(.mc),#ffLogin button,header button{box-shadow:0 4px 0 rgba(0,0,0,.38),0 8px 14px -8px rgba(0,0,0,.5);transition:transform .1s,box-shadow .1s}
-main button:not(.mc):hover,#ffLogin button:hover,header button:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,.34),0 12px 18px -8px rgba(0,0,0,.55)}
-main button:not(.mc):active,#ffLogin button:active,header button:active{transform:translateY(4px);box-shadow:0 0 0 rgba(0,0,0,.38)}
-/* input tampak cekung */
-main input:not([type=checkbox]),main select,#ffLogin input:not([type=checkbox]){box-shadow:inset 0 4px 8px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.12)}
-/* header, baris tabel, kartu login */
-header.sticky{box-shadow:0 6px 0 rgba(11,26,61,.7),0 24px 30px -16px rgba(0,0,0,.7)!important}
-main tbody tr{transition:transform .15s,box-shadow .15s}
-main tbody tr:hover{transform:translateY(-3px) scale(1.006);box-shadow:0 10px 18px -8px rgba(0,0,0,.55)}
-#ffLogin form,#ffLogin>div:first-child{box-shadow:0 8px 0 #0b1a3d,0 16px 0 rgba(11,26,61,.5),0 50px 70px -20px rgba(0,0,0,.8)!important}
-/* animasi masuk */
-.ffin{animation:ffIn .7s cubic-bezier(.2,.8,.2,1) backwards}
-@keyframes ffIn{from{opacity:0;transform:perspective(900px) rotateX(-24deg) translateY(50px) scale(.94)}}
-#masterModal:not(.hidden)>.relative>div,#reportModal:not(.hidden)>.relative>div{animation:ffFlip .5s cubic-bezier(.2,.9,.3,1.1) backwards!important}
-@keyframes ffFlip{from{opacity:0;transform:perspective(1000px) rotateX(35deg) translateY(60px) scale(.85)}}
-@media(prefers-reduced-motion:reduce){.ffin{animation:none}main .ffx,main tbody tr:hover{transform:none!important}}
-/* indikator scroll */
-#ffBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:2147483001;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);
- background:linear-gradient(90deg,#1c3d7d,#10b981,#fa6401)}
-@supports (animation-timeline:scroll()){#ffBar{animation:ffBar linear;animation-timeline:scroll(root)}}
-@keyframes ffBar{to{transform:scaleX(1)}}
-/* tekstur grain halus */
-#ffGrain{position:fixed;inset:0;pointer-events:none;z-index:2147482999;opacity:.06;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-/* gelombang saat disentuh */
-.ffrip{position:fixed;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid #10b981;pointer-events:none;z-index:2147483001;animation:ffRip .55s ease-out forwards}
-@keyframes ffRip{to{transform:scale(5);opacity:0}}
-/* pindah tab halus */
-::view-transition-old(root){animation:ffOut .22s ease both}
-::view-transition-new(root){animation:ffNew .4s cubic-bezier(.2,.8,.2,1) both}
-@keyframes ffOut{to{opacity:0;transform:scale(.97)}}
-@keyframes ffNew{from{opacity:0;transform:translateY(28px)}}
-@media(prefers-reduced-motion:reduce){.ffrip,#ffBar{display:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
-@media print{#ffBar,#ffGrain{display:none}}
 </style>
 <div id="ffIdleWarn" role="alert" hidden><span>Sesi akan berakhir sebentar lagi karena tidak aktif.</span><button type="button">Tetap masuk</button></div>
-<div id="ffFloor" aria-hidden="true"></div>
-<canvas id="ffScene" aria-hidden="true" data-html2canvas-ignore></canvas>
-<div id="ffBar" aria-hidden="true" data-html2canvas-ignore></div><div id="ffGrain" aria-hidden="true" data-html2canvas-ignore></div>
+
+
+
 <script id="ff-extra-js">
 /* --- ff-a11y --- */
 try{
@@ -7707,171 +7498,186 @@ setInterval(chk,10000);
 w.querySelector('button').onclick=()=>{localStorage.setItem('ff_last',Date.now());w.hidden=true};
 })();
 }catch(e){console.error("ff-a11y",e)}
-/* --- ff-3d-js --- */
-try{
-(function(){
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const cards=new Set();
-['absStatTotal','absStatMasuk','absStatOff','absStatMalam','absStatPkl','rkStatHadir','rkStatOff','rkStatAbsen','rkStatOT','rkStatTotal'].forEach(id=>{
- const c=document.getElementById(id)?.parentElement;if(c)cards.add(c)});
-cards.forEach(c=>{c.classList.add('ff3d');
- const move=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-  c.style.transform=`perspective(700px) rotateX(${-y*14}deg) rotateY(${x*14}deg) translateY(-4px)`};
- const off=()=>c.style.transform='';
- c.addEventListener('pointermove',move);c.addEventListener('pointerdown',move);
- ['pointerleave','pointerup','pointercancel'].forEach(n=>c.addEventListener(n,off));
-});
-})();
-}catch(e){console.error("ff-3d-js",e)}
-/* --- ff-scene-js --- */
-try{
-(function(){
-const c=document.getElementById('ffScene'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const t=(1+Math.sqrt(5))/2;
-const ico=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(v=>v.map(n=>n/1.9));
-const cube=[];for(const a of[-1,1])for(const b of[-1,1])for(const d of[-1,1])cube.push([a*.62,b*.62,d*.62]);
-const edges=v=>{const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);let m=9;v.forEach((a,i)=>v.forEach((b,j)=>{if(i<j)m=Math.min(m,d(a,b))}));
- const e=[];v.forEach((a,i)=>v.forEach((b,j)=>{if(i<j&&d(a,b)<m*1.05)e.push([i,j])}));return e};
-/* jam dan kalender berbentuk 3D */
-const ring=(r,z,n=40)=>Array.from({length:n},(_,i)=>{const p=i/n*6.2832,q=(i+1)/n*6.2832;return[[Math.sin(p)*r,-Math.cos(p)*r,z],[Math.sin(q)*r,-Math.cos(q)*r,z]]});
-function clock(){
- const d=new Date(),s=[...ring(1,-.16),...ring(1,.16),...ring(.88,-.17)];
- for(let i=0;i<12;i++){const p=i/12*6.2832,X=Math.sin(p),Y=-Math.cos(p);s.push([[X,Y,-.16],[X,Y,.16]],[[X*.72,Y*.72,-.18],[X*.86,Y*.86,-.18],i%3?1:2.5])}
- const hand=(v,len,w)=>{const p=v*6.2832;s.push([[0,0,-.2],[Math.sin(p)*len,-Math.cos(p)*len,-.2],w])};
- hand((d.getHours()%12+d.getMinutes()/60)/12,.45,4);hand(d.getMinutes()/60,.68,3);hand(d.getSeconds()/60,.78,1);
- return s;
-}
-function calendar(){
- const s=[],L=(a,b,w)=>s.push([a,b,w]);
- for(const z of[-.14,.14]){L([-1,-.85,z],[1,-.85,z],2);L([1,-.85,z],[1,.9,z],2);L([1,.9,z],[-1,.9,z],2);L([-1,.9,z],[-1,-.85,z],2)}
- for(const X of[-1,1])for(const Y of[-.85,.9])L([X,Y,-.14],[X,Y,.14]);
- L([-1,-.45,-.15],[1,-.45,-.15],3);
- for(const X of[-.55,.55]){L([X,-1.08,-.15],[X,-.68,-.15],4)}
- for(let i=1;i<5;i++)L([-1+i*.4,-.45,-.15],[-1+i*.4,.9,-.15]);
- for(let i=1;i<3;i++)L([-1,-.45+i*.45,-.15],[1,-.45+i*.45,-.15]);
- return s;
-}
-const wire=(v)=>{const e=edges(v).map(([i,j])=>[v[i],v[j]]);return()=>e};
-/* x,y (0..1), ukuran, bentuk, warna, berputar penuh? */
-const O=[
- [.14,.30,.19,clock,'16,185,129',0],[.85,.68,.19,calendar,'250,100,1',0],
- [.87,.18,.11,wire(ico),'99,102,241',1],[.12,.80,.13,wire(cube),'99,102,241',1],
- [.29,.09,.06,wire(cube),'250,100,1',1],[.70,.91,.07,wire(ico),'16,185,129',1],
- [.04,.56,.05,wire(ico),'250,100,1',1],[.96,.43,.06,wire(cube),'16,185,129',1]
-].map(([px,py,s,g,col,spin],i)=>({px,py,s,g,col,spin,p:i*1.7}));
-let W,H,mx=0,my=0;
-const stars=Array.from({length:innerWidth<700?55:120},(_,i)=>[Math.random()*2-1,Math.random()*2-1,Math.random(),['16,185,129','129,140,248','250,140,60'][i%3]]);
-/* 2) ikut kemiringan HP */
-addEventListener('deviceorientation',e=>{if(e.gamma==null)return;const k=v=>Math.max(-.5,Math.min(.5,v/50));mx=k(e.gamma);my=k(e.beta-45)},{passive:true});
-const size=()=>{const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0)};
-addEventListener('resize',()=>{size();still&&draw(0)});size();
-addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5},{passive:true});
-function draw(ms){
- const T=ms/1000;x.clearRect(0,0,W,H);
- stars.forEach(p=>{const z=1-((p[2]+T*.06)%1),k=.35/(z+.08),X=W/2+(p[0]-mx*.12)*W*k*.5,Y=H/2+(p[1]-my*.12)*H*k*.5;
-  if(X<0||X>W||Y<0||Y>H)return;x.fillStyle=`rgba(${p[3]},${(1-z)*.8})`;x.beginPath();x.arc(X,Y,(1-z)*2.2,0,7);x.fill()});
- O.forEach(o=>{
-  const a=o.spin?T*.4+o.p+mx*2:Math.sin(T*.6+o.p)*.6+mx*1.2,b=o.spin?T*.27+o.p+my*2:Math.sin(T*.45+o.p)*.25+my;
-  const small=W<700,R=o.s*Math.max(Math.min(W,H),420)*(small?.8:1);
-  const cx=o.px*W-mx*60,cy=o.py*H-my*60+Math.sin(T+o.p)*16;
-  const pr=([X,Y,Z])=>{const x1=X*Math.cos(a)-Z*Math.sin(a),z1=X*Math.sin(a)+Z*Math.cos(a),y2=Y*Math.cos(b)-z1*Math.sin(b),z2=Y*Math.sin(b)+z1*Math.cos(b),k=3/(3+z2);return[cx+x1*R*k,cy+y2*R*k,z2]};
-  o.g().forEach(([u,v,w])=>{const P=pr(u),Q=pr(v),al=Math.max(.18,.75-(P[2]+Q[2])*.25);x.strokeStyle=`rgba(${o.col},${al})`;x.lineWidth=(w||1.2)*(small?.8:1.3);x.lineCap='round';x.beginPath();x.moveTo(P[0],P[1]);x.lineTo(Q[0],Q[1]);x.stroke()});
-  if(o.g===calendar){const P=pr([0,-.65,-.16]);x.fillStyle=`rgb(${o.col})`;x.textAlign='center';x.textBaseline='middle';x.font=`800 ${R*.2}px sans-serif`;x.fillText(new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'}),P[0],P[1])}
- });
-}
-if(still)draw(0);else(function loop(ms){if(!document.hidden&&(!loop.t||ms-loop.t>32)){loop.t=ms;draw(ms||0)}requestAnimationFrame(loop)})();
-/* kartu login miring 3D */
-const L=document.getElementById('ffLogin'),card=L&&(L.querySelector('form')||L.firstElementChild);
-if(card&&!still){card.style.transition='transform .2s ease-out';
- L.addEventListener('pointermove',e=>{card.style.transform=`perspective(900px) rotateY(${(e.clientX/W-.5)*18}deg) rotateX(${-(e.clientY/H-.5)*18}deg)`});
- L.addEventListener('pointerleave',()=>card.style.transform='');}
-})();
-}catch(e){console.error("ff-scene-js",e)}
-/* --- ff-3d-all-js --- */
-try{
-(function(){
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const io=!still&&'IntersectionObserver'in window&&new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);
- e.target.classList.add('ffin');setTimeout(()=>e.target.classList.remove('ffin'),750)}),{threshold:.08});
-function setup(el){
- /* lewati panel yang punya anak melayang (fixed), karena transform akan menggesernya */
- if(el.classList.contains('ffx')||el.classList.contains('ff3d')||el.closest('.ffx,#rkDetailPanel'))return;
- if([...el.querySelectorAll('*')].some(n=>getComputedStyle(n).position==='fixed')||getComputedStyle(el).position==='fixed')return;
- el.classList.add('ffx');io&&io.observe(el);
- if(still)return;
- el.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.target.closest('input,select,textarea'))return;
-  const r=el.getBoundingClientRect(),k=Math.min(9,2600/Math.max(r.width,r.height)),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-  el.style.transform=`perspective(1100px) rotateX(${-y*k}deg) rotateY(${x*k}deg) translateY(-5px)`});
- el.addEventListener('pointerleave',()=>el.style.transform='');
-}
-const scan=()=>document.querySelectorAll('main .bg-white,main section>div.rounded-2xl,main .rounded-2xl.border').forEach(setup);
-scan();setTimeout(scan,1200);
-})();
-}catch(e){console.error("ff-3d-all-js",e)}
-/* --- ff-fx-js --- */
-try{
-(function(){
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const bar=document.getElementById('ffBar');
-if(!CSS.supports('animation-timeline:scroll()'))addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${m>0?scrollY/m:0})`},{passive:true});
-addEventListener('click',e=>{if(!e.clientX||!e.target.closest('button,.mc'))return;const d=document.createElement('span');d.className='ffrip';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),600)},true);
-/* transisi antar tab */
-if(document.startViewTransition)['tabAbsensi','tabRekap'].forEach(id=>{const b=document.getElementById(id);if(!b||!b.onclick)return;const run=b.onclick;
- b.onclick=function(e){if(this.classList.contains('active'))return run.call(this,e);document.startViewTransition(()=>run.call(this,e))}});
-/* tombol magnetik (mouse saja) */
-if(matchMedia('(pointer:fine)').matches)document.querySelectorAll('header button,#ffLogin button[type=submit]').forEach(b=>{
- b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.22}px ${(e.clientY-r.top-r.height/2)*.3}px`});
- b.addEventListener('pointerleave',()=>b.style.translate='')});
-})();
-}catch(e){console.error("ff-fx-js",e)}
 </script>
-<style id="ff-party-css">
-.ffc{position:fixed;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:2147483001}
-</style>
-<script id="ff-party-js">
-addEventListener('click',e=>{
- const b=e.target.closest('[data-status="Masuk"],[onclick*="\'Masuk\'"]');
- if(!b||!e.clientX||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- for(let i=0;i<28;i++){const d=document.createElement('i');d.className='ffc';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';
-  d.style.background=['#10b981','#fa6401','#1c3d7d','#fcd34d'][i%4];document.body.appendChild(d);
-  const x=(Math.random()-.5)*260,y=-60-Math.random()*150,r=Math.random()*900-450;
-  d.animate([{transform:'perspective(500px) translate3d(0,0,0) rotateX(0) rotateY(0)',opacity:1},
-   {transform:`perspective(500px) translate3d(${x*.7}px,${y}px,${Math.random()*180}px) rotateX(${r}deg) rotateY(${r*.6}deg)`,opacity:1,offset:.45},
-   {transform:`perspective(500px) translate3d(${x}px,${y+260}px,0) rotateX(${r*2}deg) rotateY(${r}deg)`,opacity:0}],
-   {duration:1100+Math.random()*400,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove();}
-},true);
-</script>
-<style id="ff-fix">
-/* 3D penuh hanya di login; di dalam aplikasi sangat samar */
-html:not(.ff-locked) #ffScene{opacity:.13}
-html.dark .fn-btn[class="fn-btn"]{background:#1b2946!important;color:#f4f4f5!important;border:1px solid rgba(255,255,255,.14)!important}
+
+<style id="ff-clean">
+:root{--c-bg:#f5f6f8;--c-card:#fff;--c-line:#e4e7ec;--c-text:#111827;--c-mute:#5f6874}
+html.dark{--c-bg:#0f1115;--c-card:#171a21;--c-line:#2a2f3a;--c-text:#e8eaee;--c-mute:#9aa3af}
+/* latar polos */
+#bgScene{display:none!important}
+html:not(#_a):not(#_b),html:not(#_a) body{background:var(--c-bg)!important}
+body::before,body::after{display:none!important}
+/* kartu: polos, garis tipis, tanpa balok dan kaca */
+body main .bg-white:not(#_a):not(#_b):not(#_c),body main .fn-card:not(#_a):not(#_b),#ffLoginCard:not(#_a):not(#_b){
+ background:var(--c-card)!important;border:1px solid var(--c-line)!important;box-shadow:0 1px 2px rgba(16,24,40,.05)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important}
+body header.sticky:not(#_a):not(#_b):not(#_c){background:var(--c-card)!important;border:0!important;border-bottom:1px solid var(--c-line)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body header::before,body header::after,body main .bg-white::before,body main .bg-white::after,#ffLoginCard::before,#ffLoginCard::after{display:none!important}
+/* tombol rata */
+body :is(main,header,#ffLoginCard) button:not(#_a):not(#_b){box-shadow:none!important;transform:none!important;translate:none!important;animation:none!important}
+#ffLoginCard button[type]:not(#_a),#ffLoginCard button:not(#_a):not(#_b){background:#1c3d7d!important;color:#fff!important}
+/* sapaan polos */
+body main [class*="hello"]:not(#_a),body main [id*="Hero"]:not(#_a){background-image:none!important}
+body main :is(input,select):not(#_a):not(#_b),#ffLoginCard input:not(#_a):not(#_b){box-shadow:none!important}
+html.dark main :is(input,select,.fn-btn[class="fn-btn"]):not([type=checkbox]):not(#_a),html.dark #ffLoginCard input:not([type=checkbox]):not(#_a){background:#10131a!important;border:1px solid var(--c-line)!important;color:var(--c-text)!important}
+html.dark #ffLoginCard :is(h2,label,span,.lg-sub):not(#_a){color:var(--c-text)!important}
+html.dark #ffLoginCard .lg-logo{background:#fff;border-radius:10px;padding:8px 0;margin-bottom:10px}
+/* angka dan notifikasi */
+#ffHome:not(#_a){background:var(--c-card)!important;color:var(--c-text)!important;border:1px solid var(--c-line);box-shadow:none!important}
+#ffHome::after{display:none}
+#ffHome .c button:not(#_a):not(#_b){background:transparent!important;border:1px solid var(--c-line)!important;color:var(--c-text)!important}
+.fn-kpi::before,.fn-kpi::after{display:none!important}
+.fn-kpi>*:not(#_a){border:0!important;outline:0!important;box-shadow:none!important;background-color:transparent!important;transform:none!important}
+body main .bg-white>.fn-kpi:not(#_a){border:0!important;box-shadow:none!important;background:transparent!important}
+.fn-kpi .v{white-space:nowrap}
+@media(max-width:640px){.fn-kpi .v{font-size:clamp(14px,4.6vw,20px)}}
 #toastWrap{top:auto!important;bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
-@media(max-width:700px){html:not(.ff-locked) #ffScene{opacity:.09}#ffGrain{display:none}}
 </style>
-<style id="ff-wow">
-/* aurora biru-oranye bergerak */
-#ffAurora{position:fixed;inset:-25%;pointer-events:none;z-index:2147482990;mix-blend-mode:screen;opacity:.42;
- background:radial-gradient(38% 30% at 18% 22%,#1d4ed8,transparent 70%),radial-gradient(34% 28% at 84% 70%,#fa6401,transparent 70%),radial-gradient(30% 26% at 75% 12%,#10b981,transparent 70%);
- animation:ffAur 14s ease-in-out infinite alternate}
-html:not(.dark) #ffAurora{mix-blend-mode:multiply;opacity:.12}
-html.ff-locked body>#ffAurora#ffAurora#ffAurora{display:block!important;visibility:visible!important}
-@keyframes ffAur{to{transform:translate3d(6%,-5%,0) rotate(12deg) scale(1.12)}}
-/* garis neon berputar di header dan kartu angka */
-@property --ffa{syntax:"<angle>";inherits:false;initial-value:0deg}
-header.sticky::after,.ff3d::after,.ffx::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
- background:conic-gradient(from var(--ffa),transparent 0 55%,#3b82f6 70%,#fa6401 85%,transparent 100%);
- -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ffSpin 4.5s linear infinite}
-.ff3d,.ffx{position:relative}
-@keyframes ffSpin{to{--ffa:360deg}}
-/* kilau hologram di tombol */
-main button:not(.mc),header button{background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;animation:ffShine 4s ease-in-out infinite}
-@keyframes ffShine{60%,100%{background-position:-100% 0}}
-/* 3D sedikit lebih terlihat */
-html:not(.ff-locked) #ffScene{opacity:.2}
-@media(max-width:700px){html:not(.ff-locked) #ffScene{opacity:.13}}
-@media(prefers-reduced-motion:reduce){#ffAurora,header.sticky::after,.ff3d::after,.ffx::after,main button,header button{animation:none!important}}
-@media print{#ffAurora{display:none}}
+<style id="ff-hub-css">
+#hubBtn{position:fixed;left:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:45;padding:12px 18px;border-radius:999px;background:#12275a;color:#fff;font-weight:800;font-size:13px;border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 20px rgba(0,0,0,.25);transition:transform .2s}
+#hubBtn:hover{transform:translateY(-3px)}
+html.ff-locked #hubBtn{display:none!important}
+#hub{width:min(760px,100vw);max-width:100vw;height:min(86vh,720px);padding:0;border:1px solid var(--c-line);border-radius:18px;background:var(--c-bg);color:var(--c-text)}
+#hub[open]{display:flex;flex-direction:column;animation:hubIn .3s cubic-bezier(.2,.8,.2,1)}
+#hub::backdrop{background:rgba(5,10,20,.6);backdrop-filter:blur(4px)}
+@keyframes hubIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
+#hub header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:800}
+#hub nav{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;flex:none;border-bottom:1px solid var(--c-line)}
+#hub button{min-height:40px;padding:0 13px;border-radius:10px;border:1px solid var(--c-line);background:var(--c-card);color:var(--c-text);font-weight:700;font-size:12.5px;white-space:nowrap}
+#hub button.on,#hub button.pri{background:#fa6401;border-color:#fa6401;color:#fff}
+#hubBody{overflow:auto;padding:14px;flex:1}
+#hub form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+#hub input,#hub select{min-height:42px;padding:0 11px;border-radius:10px;border:1px solid var(--c-line);background:var(--c-card);color:var(--c-text);font-size:14px;min-width:0}
+.hr{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--c-card);border:1px solid var(--c-line);border-radius:12px;padding:10px 12px;margin-bottom:8px;animation:hubIn .3s backwards}
+.hr small{display:block;color:var(--c-mute)}
+.hr.done b{text-decoration:line-through;opacity:.55}
+.hsum{font-size:22px;font-weight:800;margin:0 0 12px}
+@media(max-width:700px){#hubBtn{bottom:calc(140px + env(safe-area-inset-bottom,0px));padding:10px 13px;font-size:12px}}
+@media(max-width:520px){#hub header>span:first-child{font-size:13px}#hub header button{padding:0 9px;font-size:11.5px}}
+/* efek halus di aplikasi */
+@media(prefers-reduced-motion:no-preference){
+ main>*{animation:hubIn .45s cubic-bezier(.2,.8,.2,1) backwards}
+ main button{transition:translate .15s,scale .1s,filter .15s}
+ main button:active{scale:.95}
+ @media(hover:hover){main button:hover{translate:0 -2px!important;filter:brightness(1.08)}main .fn-kpi,main .mc{transition:translate .2s}main .fn-kpi:hover,main .mc:hover{translate:0 -3px}}
+}
+@media(prefers-reduced-motion:reduce){#hub[open],.hr{animation:none}}
 </style>
-<div id="ffAurora" aria-hidden="true" data-html2canvas-ignore></div>
+<button type="button" id="hubBtn">▦ Bisnis &amp; Harian</button>
+<dialog id="hub" aria-label="Pusat Bisnis dan Harian">
+<header><span>Pusat Bisnis &amp; Harian</span><span><button type="button" data-x="backup">Cadangkan</button> <button type="button" data-x="restore">Pulihkan</button> <button type="button" data-x="close" aria-label="Tutup">✕</button></span></header>
+<nav></nav><div id="hubBody"></div><input type="file" accept=".json" hidden>
+</dialog>
+<script id="ff-hub-js">
+(function(){
+const KEY='ff_hub_v1',$=s=>dlg.querySelector(s),dlg=document.getElementById('hub');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rp=n=>'Rp '+Math.round(n||0).toLocaleString('id-ID');
+const today=()=>new Date().toLocaleDateString('en-CA');
+const blank=()=>({kasir:[],stok:[],utang:[],tagihan:[],biasa:[],belanja:[]});
+let D=blank();try{Object.assign(D,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('Penyimpanan penuh, data belum tersimpan.')}};
+const num=(n,p)=>`<input name="${n}" type="number" min="0" step="any" placeholder="${p}" required>`;
+const txt=(n,p)=>`<input name="${n}" placeholder="${p}" maxlength="80" required>`;
+/* tiap tab: [judul, isian, ringkasan, baris, tombol aksi] */
+const T={
+kasir:['Kasir',()=>`<select name="id" required><option value="">Pilih barang</option>${D.stok.filter(b=>b.qty>0).map(b=>`<option value="${b.k}">${esc(b.nama)} (${b.qty})</option>`).join('')}</select>${num('qty','Jumlah')}`,
+ ()=>'Penjualan hari ini: '+rp(D.kasir.filter(x=>x.tgl===today()).reduce((a,x)=>a+x.total,0))+' · Laba: '+rp(D.kasir.filter(x=>x.tgl===today()).reduce((a,x)=>a+x.laba,0)),
+ x=>[`${x.qty} × ${x.nama}`,`${x.tgl} · ${rp(x.total)} · laba ${rp(x.laba)}`],'Salin nota'],
+stok:['Stok',()=>txt('nama','Nama barang')+num('modal','Harga modal')+num('jual','Harga jual')+num('qty','Jumlah stok'),
+ ()=>'Nilai stok: '+rp(D.stok.reduce((a,b)=>a+b.modal*b.qty,0)),
+ x=>[x.nama,`Stok ${x.qty}${x.qty<=5?' · hampir habis':''} · jual ${rp(x.jual)} · margin ${x.jual?Math.round((x.jual-x.modal)/x.jual*100):0}%`],'+1 stok'],
+utang:['Utang-Piutang',()=>`<select name="jenis"><option>Piutang</option><option>Utang</option></select>`+txt('nama','Nama orang')+num('jml','Jumlah')+'<input name="tgl" type="date" aria-label="Jatuh tempo">',
+ ()=>{const s=j=>D.utang.filter(x=>x.jenis===j&&!x.ok).reduce((a,x)=>a+x.jml,0);return `Piutang ${rp(s('Piutang'))} · Utang ${rp(s('Utang'))}`},
+ x=>[`${x.jenis}: ${x.nama}`,`${rp(x.jml)}${x.tgl?' · tempo '+x.tgl:''}${x.ok?' · lunas':''}`],'Lunas'],
+tagihan:['Tagihan',()=>txt('nama','Listrik, internet, sewa')+num('jml','Jumlah')+'<input name="hari" type="number" min="1" max="31" placeholder="Tiap tanggal" required>',
+ ()=>'Belum dibayar bulan ini: '+rp(D.tagihan.filter(x=>x.bayar!==today().slice(0,7)).reduce((a,x)=>a+x.jml,0)),
+ x=>{const ok=x.bayar===today().slice(0,7),d=x.hari-new Date().getDate();return[x.nama,`${rp(x.jml)} · tiap tanggal ${x.hari} · ${ok?'sudah dibayar':d<0?'TERLAMBAT '+-d+' hari':d===0?'jatuh tempo HARI INI':d+' hari lagi'}`,ok]},'Bayar'],
+biasa:['Kebiasaan',()=>txt('nama','Olahraga, baca, minum air'),
+ ()=>`Selesai hari ini: ${D.biasa.filter(x=>x.hari.includes(today())).length} dari ${D.biasa.length}`,
+ x=>[x.nama,`${x.hari.length} hari tercatat`,x.hari.includes(today())],'Centang'],
+belanja:['Belanja',()=>txt('nama','Barang yang dibeli')+'<input name="jml" type="number" min="0" placeholder="Perkiraan harga">',
+ ()=>'Perkiraan sisa: '+rp(D.belanja.filter(x=>!x.ok).reduce((a,x)=>a+x.jml,0)),
+ x=>[x.nama,rp(x.jml),x.ok],'Beli']};
+let tab='kasir';
+function draw(){
+ const [,form,sum,row,act]=T[tab];
+ $('nav').innerHTML=Object.entries(T).map(([k,v])=>`<button type="button" data-t="${k}" class="${k===tab?'on':''}">${v[0]}</button>`).join('');
+ $('#hubBody').innerHTML=`<p class="hsum">${sum()}</p><form>${form()}<button class="pri" type="submit">${tab==='kasir'?'Jual':'Tambah'}</button></form>`+
+ (D[tab].slice().reverse().map(x=>{const [a,b,done]=row(x);return `<div class="hr${done||x.ok?' done':''}"><span><b>${esc(a)}</b><small>${esc(b)}</small></span><span><button type="button" data-a="${x.k}">${act}</button> <button type="button" data-d="${x.k}" aria-label="Hapus">🗑</button></span></div>`}).join('')||'<p>Belum ada data.</p>');
+}
+dlg.addEventListener('submit',e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));
+ ['qty','modal','jual','jml','hari'].forEach(n=>n in o&&(o[n]=Number(o[n])||0));
+ o.k=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ if(tab==='kasir'){const b=D.stok.find(s=>s.k===o.id);if(!b||o.qty<=0||o.qty>b.qty)return alert('Jumlah tidak sesuai stok.');
+  b.qty-=o.qty;D.kasir.push({k:o.k,id:b.k,nama:b.nama,qty:o.qty,total:b.jual*o.qty,laba:(b.jual-b.modal)*o.qty,tgl:today()})}
+ else{if(tab==='biasa')o.hari=[];D[tab].push(o)}
+ save();draw()});
+dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {t,a,d,x}=b.dataset;
+ if(t){tab=t;return draw()}
+ if(x==='close')return dlg.close();
+ if(x==='restore')return $('input[type=file]').click();
+ if(x==='backup'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,data:D})],{type:'application/json'}));l.download='bisnis-harian-'+today()+'.json';l.click();return}
+ if(d){if(!confirm('Hapus data ini?'))return;const r=D[tab].find(i=>i.k===d);if(tab==='kasir'){const s=D.stok.find(s=>s.k===r.id);s&&(s.qty+=r.qty)}D[tab]=D[tab].filter(i=>i.k!==d)}
+ else if(a){const r=D[tab].find(i=>i.k===a);
+  if(tab==='kasir'){navigator.clipboard?.writeText(`NOTA ${r.tgl}\n${r.qty} x ${r.nama}\nTotal: ${rp(r.total)}\nTerima kasih`);b.textContent='Tersalin';return}
+  if(tab==='stok')r.qty++;else if(tab==='tagihan')r.bayar=today().slice(0,7);
+  else if(tab==='biasa')r.hari=r.hari.includes(today())?r.hari.filter(h=>h!==today()):[...r.hari,today()];else r.ok=!r.ok}
+ else return;
+ save();draw()});
+$('input[type=file]').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text());if(j.app!==KEY||!Object.keys(blank()).every(k=>Array.isArray(j.data[k])))throw 0;
+  if(confirm('Ganti data Bisnis & Harian dengan isi file ini?')){D=j.data;save();draw()}}catch(x){alert('File cadangan tidak cocok.')}};
+document.getElementById('hubBtn').onclick=()=>{draw();dlg.showModal()};
+})();
+</script>
+<style id="ff-open-css">
+#ffLoginCard{animation:ffCard .7s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes ffCard{from{opacity:0;scale:.9;translate:0 30px}}
+.ffdoor{position:fixed;top:0;bottom:0;width:50.5%;z-index:2147483600;background:#12275a;pointer-events:none;animation:ffDoorL .9s .45s cubic-bezier(.76,0,.24,1) forwards}
+.ffdoor.l{left:0;border-right:2px solid #fa6401}
+.ffdoor.r{right:0;border-left:2px solid #fa6401;animation-name:ffDoorR}
+@keyframes ffDoorL{to{transform:translateX(-102%)}}
+@keyframes ffDoorR{to{transform:translateX(102%)}}
+.ffhello{position:fixed;inset:0;display:grid;place-items:center;z-index:2147483601;pointer-events:none;color:#fff;font-size:24px;font-weight:800;text-align:center;padding:24px;animation:ffHello 1s forwards}
+@keyframes ffHello{0%{opacity:0;scale:.85}30%,55%{opacity:1;scale:1}100%{opacity:0;scale:1.08}}
+</style>
+<script id="ff-open-js">
+(function(){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const root=document.documentElement;let locked=root.classList.contains('ff-locked');
+/* pintu terbuka hanya saat berpindah dari terkunci ke masuk */
+new MutationObserver(()=>{const now=root.classList.contains('ff-locked');
+ if(locked&&!now){const els=['ffdoor l','ffdoor r','ffhello'].map(c=>{const d=document.createElement('div');d.className=c;d.setAttribute('aria-hidden','true');document.body.appendChild(d);return d});
+  els[2].textContent='Selamat datang';setTimeout(()=>els.forEach(d=>d.remove()),1500)}
+ locked=now}).observe(root,{attributeFilter:['class']});
+/* tombol magnet (mouse) */
+if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+let cur=null;const rest=()=>{cur&&cur.style.removeProperty('translate');cur=null};
+document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('button');
+ if(b!==cur)rest();if(!b||b.disabled)return;cur=b;
+ const r=b.getBoundingClientRect(),m=v=>Math.max(-8,Math.min(8,v*.25));
+ b.style.setProperty('translate',`${m(e.clientX-r.left-r.width/2)}px ${m(e.clientY-r.top-r.height/2)}px`,'important')},{passive:true});
+document.addEventListener('pointerleave',rest);
+})();
+</script>
+<style id="ff-elegan">
+/* sentuhan halus */
+html{scroll-behavior:smooth}
+body main .bg-white,#ffLoginCard{transition:border-color .25s,box-shadow .25s,background-color .25s}
+@media(hover:hover){body main .bg-white:not(#_a):not(#_b):not(#_c):hover{box-shadow:0 8px 24px -14px rgba(16,24,40,.28)!important;border-color:rgba(250,100,1,.35)!important}}
+:is(button,input,select,a):focus-visible{outline:2px solid #fa6401;outline-offset:2px}
+::selection{background:#fa6401;color:#fff}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script id="ff-ev2-js">
+(function(){
+const F={ev2On:'on',ev2Start:'start',ev2Days:'days',ev2Rate:'rate',ev2Mode:'mode'};
+const fill=()=>{const c=rkEv2Cfg();for(const id in F){const e=document.getElementById(id);if(!e||e===document.activeElement)continue;e.type==='checkbox'?e.checked=!!c[F[id]]:e.value=c[F[id]]}};
+for(const id in F){const e=document.getElementById(id);if(e)e.addEventListener(e.type==='checkbox'||e.tagName==='SELECT'?'change':'input',()=>{
+ rkEv2Cfg()[F[id]]=e.type==='checkbox'?e.checked:e.type==='number'?Number(e.value)||0:e.value;persist();rkRenderPay()})}
+fill();document.getElementById('tabRekap').addEventListener('click',fill);
+})();
+</script>
 </body>
 </html>
