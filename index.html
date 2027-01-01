@@ -7679,5 +7679,74 @@ for(const id in F){const e=document.getElementById(id);if(e)e.addEventListener(e
 fill();document.getElementById('tabRekap').addEventListener('click',fill);
 })();
 </script>
+<style id="ff-sync-css">
+#ffSync{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:115;display:none;padding:6px 14px;border-radius:99px;background:#12275a;color:#fff;font-size:11.5px;font-weight:700;pointer-events:none;max-width:92vw;text-align:center}
+#ffSync.show{display:block;animation:ffDrop .4s cubic-bezier(.2,.9,.3,1.3)}
+#ffAsk{position:fixed;inset:0;z-index:119;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,20,45,.6)}
+#ffAsk>div{background:#fff;color:#12275a;border-radius:22px;padding:22px;max-width:380px;font-size:13.5px;line-height:1.6;animation:ffDrop .45s cubic-bezier(.2,.9,.3,1.3)}
+#ffAsk label{display:flex;gap:8px;margin:14px 0}
+#ffAsk button{width:100%;height:46px;border-radius:12px;border:0;font-weight:800;margin-top:6px;background:#eef1f7;color:#12275a}
+#ffAsk button#ffYes{background:#fa6401;color:#fff}
+.ff-rip{position:fixed;z-index:200;width:14px;height:14px;margin:-7px;border-radius:50%;border:2px solid #fa6401;pointer-events:none;animation:ffRip .6s ease-out forwards}
+.ff-bit{position:fixed;z-index:200;top:-12px;width:8px;height:13px;pointer-events:none;animation:ffFall 1.8s ease-in forwards}
+@keyframes ffDrop{from{opacity:0;translate:0 -14px;scale:.92}}
+@keyframes ffRip{to{transform:scale(5);opacity:0}}
+@keyframes ffFall{to{transform:translateY(105vh) rotate(620deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.ff-rip,.ff-bit{display:none}}
+</style>
+<script id="ff-sync-js">
+(function(){
+const FF_API = 'https://script.google.com/macros/s/AKfycbwzXu-fsHwC7oJPq_uWH6f9NULchgqG7hLXmZfbmGMMh7ruSYMZwqA5lSy0yN8vcbiVzQ/exec'; // URL .../exec dari Apps Script
+const LS = localStorage, get = k => { try { return JSON.parse(LS.getItem(k) || sessionStorage.getItem(k)); } catch(e){ return null; } };
+const bar = document.body.appendChild(Object.assign(document.createElement('div'), { id:'ffSync' }));
+let last = '', busy = false, t, party = false;
+const show = m => { bar.textContent = m; bar.className = 'show'; clearTimeout(t); t = setTimeout(() => bar.className = '', 3000); };
+const confetti = () => { for (let i = 0; i < 40; i++){ const b = document.createElement('i'); b.className = 'ff-bit';
+  b.style.cssText = `left:${Math.random()*100}vw;background:${['#fa6401','#1c3d7d','#10b981','#fbbf24'][i%4]};animation-delay:${Math.random()*.5}s`; document.body.appendChild(b); setTimeout(() => b.remove(), 2500); } };
+addEventListener('pointerdown', e => { if (!e.target.closest('button')) return; const r = document.createElement('i'); r.className = 'ff-rip'; r.style.left = e.clientX+'px'; r.style.top = e.clientY+'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 650); });
+
+function key(){ let k = LS.getItem('ff_device'); if (!k){ k = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16)).join(''); LS.setItem('ff_device', k); } return k; }
+function ask(u){
+  if (document.getElementById('ffAsk')) return;
+  const d = document.body.appendChild(Object.assign(document.createElement('div'), { id:'ffAsk' }));
+  d.innerHTML = `<div role="dialog"><b>Data Anda dikirim ke admin</b><p>Nama, NIK, jabatan, absensi, lembur, dan rincian gaji dari aplikasi ini disimpan di server dan bisa dilihat admin.</p>
+  <label><input type="checkbox" id="ffFin"> Bagikan juga catatan keuangan pribadi dan usaha saya (opsional)</label>
+  <button id="ffYes">Setuju dan kirim</button><button id="ffNo">Jangan kirim</button></div>`;
+  const done = ok => { LS.setItem('ff_consent_' + u.nik, JSON.stringify({ ok, fin: ok && d.querySelector('#ffFin').checked })); d.remove(); last = ''; party = ok; sync(); };
+  d.querySelector('#ffYes').onclick = () => done(true);
+  d.querySelector('#ffNo').onclick = () => done(false);
+}
+async function sync(){
+  const u = get('ff_login');
+  if (!u || busy || !FF_API.startsWith('https://')) return;
+  const c = get('ff_consent_' + u.nik);
+  if (!c) return ask(u);
+  if (!c.ok) return;
+  const p = state.rekapProfile, months = {}, now = new Date(), cur = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  Object.entries(state.rekapMonths).forEach(([k, md]) => {
+    if (!md || !md.days) return;
+    const [y, m] = k.split('-').map(Number);
+    try { const r = rkCalcFor(y, m-1, md, 'bulanan'); months[k] = { hadir:r.hadir, lembur:r.ot, gaji:r.total, off:r.off, sakit:r.sakit, cuti:r.cuti, absen:r.absen, days:md.days }; } catch(e){}
+  });
+  const fin = c.fin ? get('ff_fin_v1_' + u.nik) : null, tx = ((fin && fin.tx) || []).filter(x => x.date.startsWith(cur));
+  const add = type => tx.filter(x => x.type === type).reduce((s, x) => s + x.amt, 0), m = months[cur] || {};
+  const body = JSON.stringify({ action:'sync', nik:u.nik, key:key(), name:u.name, position:p.position, company:p.company, shareFinance:!!c.fin,
+    summary:{ hadir:m.hadir, lembur:m.lembur, gaji:m.gaji, masuk:add('in'), keluar:add('out') },
+    data:{ months, keuangan:fin, usaha:c.fin ? get('ff_hub_v1') : null } });
+  if (body === last) return;
+  busy = true;
+  try {
+    const res = await (await fetch(FF_API, { method:'POST', body })).json();
+    if (!res.ok) throw new Error(res.error);
+    last = body; show('Data terkirim ke admin');
+    if (party){ party = false; confetti(); }
+  } catch(e){ show('Belum terkirim: ' + e.message); }
+  busy = false;
+}
+addEventListener('ff-login', () => { last = ''; setTimeout(sync, 900); });
+addEventListener('online', sync);
+setTimeout(sync, 1500); setInterval(sync, 20000);
+})();
+</script>
 </body>
 </html>
